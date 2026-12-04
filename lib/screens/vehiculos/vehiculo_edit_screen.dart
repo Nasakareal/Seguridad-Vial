@@ -34,6 +34,7 @@ class _VehiculoEditScreenState extends State<VehiculoEditScreen> {
   final _lineaCtrl = TextEditingController();
   final _colorCtrl = TextEditingController();
   final _placasCtrl = TextEditingController();
+  final _numeroEconomicoCtrl = TextEditingController();
   final _permisoCircularCtrl = TextEditingController();
   final _serieCtrl = TextEditingController();
   final _capacidadCtrl = TextEditingController(text: '5');
@@ -141,6 +142,7 @@ class _VehiculoEditScreenState extends State<VehiculoEditScreen> {
     _lineaCtrl.dispose();
     _colorCtrl.dispose();
     _placasCtrl.dispose();
+    _numeroEconomicoCtrl.dispose();
     _permisoCircularCtrl.dispose();
     _serieCtrl.dispose();
     _capacidadCtrl.dispose();
@@ -532,6 +534,7 @@ class _VehiculoEditScreenState extends State<VehiculoEditScreen> {
     _lineaCtrl.text = (body['linea'] ?? '').toString();
     _colorCtrl.text = (body['color'] ?? '').toString();
     _placasCtrl.text = (body['placas'] ?? '').toString();
+    _numeroEconomicoCtrl.text = (body['numero_economico'] ?? '').toString();
     _permisoCircularCtrl.text = (body['permiso_circular'] ?? '').toString();
     _serieCtrl.text = (body['serie'] ?? '').toString();
     _capacidadCtrl.text = (body['capacidad_personas'] ?? '5').toString();
@@ -668,6 +671,7 @@ class _VehiculoEditScreenState extends State<VehiculoEditScreen> {
     _lineaCtrl.text = (data['linea'] ?? '').toString();
     _colorCtrl.text = (data['color'] ?? '').toString();
     _placasCtrl.text = (data['placas'] ?? '').toString();
+    _numeroEconomicoCtrl.text = (data['numero_economico'] ?? '').toString();
     _permisoCircularCtrl.text = (data['permiso_circular'] ?? '').toString();
     _serieCtrl.text = (data['serie'] ?? '').toString();
     _capacidadCtrl.text = (data['capacidad_personas'] ?? '5').toString();
@@ -897,6 +901,9 @@ class _VehiculoEditScreenState extends State<VehiculoEditScreen> {
         'linea': _t(_lineaCtrl),
         'color': _t(_colorCtrl),
         'placas': placasClean.isEmpty ? null : placasClean,
+        'numero_economico': VehiculoFormService.normalizeNumeroEconomico(
+          _numeroEconomicoCtrl.text,
+        ),
         'estado_placas': estadoPlacasPayload,
         'permiso_circular': _t(_permisoCircularCtrl).isEmpty
             ? null
@@ -1148,6 +1155,17 @@ class _VehiculoEditScreenState extends State<VehiculoEditScreen> {
                       ),
                       validator: VehiculoFormService.validatePlacas,
                       onChanged: (_) => setState(() {}),
+                    ),
+                    const SizedBox(height: 10),
+                    TextFormField(
+                      controller: _numeroEconomicoCtrl,
+                      textCapitalization: TextCapitalization.characters,
+                      decoration: const InputDecoration(
+                        labelText: 'Número económico (opcional)',
+                        hintText: 'Ej. 04-151',
+                        prefixIcon: Icon(Icons.numbers),
+                      ),
+                      validator: VehiculoFormService.validateNumeroEconomico,
                     ),
                     if (!tienePlacas) ...[
                       const SizedBox(height: 10),

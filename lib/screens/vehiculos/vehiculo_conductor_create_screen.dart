@@ -379,6 +379,7 @@ class _VehiculoConductorCreateScreenState
         'linea': (_vehiculo['linea'] ?? '').toString(),
         'color': (_vehiculo['color'] ?? '').toString(),
         'placas': (_vehiculo['placas'] ?? '').toString(),
+        'numero_economico': _vehiculo['numero_economico'],
         'estado_placas': _vehiculo['estado_placas'],
         'serie': _vehiculo['serie'],
         'capacidad_personas': _toInt(_vehiculo['capacidad_personas']),

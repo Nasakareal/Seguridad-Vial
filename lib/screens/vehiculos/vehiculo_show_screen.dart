@@ -338,6 +338,7 @@ class _VehiculoShowScreenState extends State<VehiculoShowScreen> {
                   _kv('Modelo', _v('modelo')),
                   _kv('Color', _v('color')),
                   _kv('Placas', _v('placas')),
+                  _kv('Número económico', _v('numero_economico')),
                   _kv('Estado placas', _v('estado_placas')),
                   _kv('Permiso para circular', _v('permiso_circular')),
                   _kv('NIV/Serie', _v('serie')),

@@ -211,6 +211,7 @@ class MarcasVehiculo {
     MarcaVehiculoOption('ORA', tipos: [automovil, camioneta]),
     MarcaVehiculoOption('OPEL', tipos: [automovil, camioneta]),
     MarcaVehiculoOption('ORBEA', tipos: [bicicleta]),
+    MarcaVehiculoOption('OCELOTL', tipos: [camion]),
     MarcaVehiculoOption('PETERBILT', tipos: [camion]),
     MarcaVehiculoOption('PEUGEOT', tipos: [automovil, camioneta]),
     MarcaVehiculoOption('PIAGGIO', tipos: [motocicleta]),

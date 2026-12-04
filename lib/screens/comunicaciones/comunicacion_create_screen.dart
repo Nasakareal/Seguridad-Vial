@@ -829,10 +829,12 @@ class _ComunicacionCreateScreenState extends State<ComunicacionCreateScreen> {
     return Container(
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primaryContainer.withOpacity(.35),
+        color: Theme.of(
+          context,
+        ).colorScheme.primaryContainer.withValues(alpha: .35),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: Theme.of(context).colorScheme.primary.withOpacity(.3),
+          color: Theme.of(context).colorScheme.primary.withValues(alpha: .3),
         ),
       ),
       child: Row(
@@ -931,7 +933,7 @@ class _ComunicacionCreateScreenState extends State<ComunicacionCreateScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.red.withOpacity(.08),
+                color: Colors.red.withValues(alpha: .08),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: const Row(
@@ -1309,7 +1311,7 @@ class _TipoSeleccionTile extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
         color: seleccionado
-            ? opcion.color.withOpacity(.10)
+            ? opcion.color.withValues(alpha: .10)
             : Colors.transparent,
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
@@ -1332,7 +1334,7 @@ class _TipoSeleccionTile extends StatelessWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: opcion.color.withOpacity(.12),
+                    color: opcion.color.withValues(alpha: .12),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(opcion.icon, color: opcion.color),

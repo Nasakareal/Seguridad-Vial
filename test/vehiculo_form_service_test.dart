@@ -46,6 +46,20 @@ void main() {
     expect(VehiculoFormService.validateTipoServicioPlaca('PÚBLICO'), isNotNull);
   });
 
+  test('número económico es opcional y conserva guiones', () {
+    expect(VehiculoFormService.normalizeNumeroEconomico(' 04-151 '), '04-151');
+    expect(
+      VehiculoFormService.normalizeNumeroEconomico(' unidad   a-2 '),
+      'UNIDAD A-2',
+    );
+    expect(VehiculoFormService.normalizeNumeroEconomico(''), isNull);
+    expect(VehiculoFormService.validateNumeroEconomico('04-151'), isNull);
+    expect(
+      VehiculoFormService.validateNumeroEconomico(List.filled(51, 'X').join()),
+      isNotNull,
+    );
+  });
+
   test('tipo servicio placa normalizes legacy and QR values', () {
     expect(
       VehiculoFormService.normalizeTipoServicioPlaca('publico federal'),

@@ -38,7 +38,9 @@ class _CaleaSurveyAttemptScreenState extends State<CaleaSurveyAttemptScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
-    for (final c in _texts.values) c.dispose();
+    for (final c in _texts.values) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -63,11 +65,12 @@ class _CaleaSurveyAttemptScreenState extends State<CaleaSurveyAttemptScreen>
           : await CaleaSurveyService.start(widget.surveyId!);
       _hydrate(data);
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _busy = false;
           _error = CaleaSurveyService.clean(e);
         });
+      }
     }
   }
 
@@ -92,11 +95,12 @@ class _CaleaSurveyAttemptScreenState extends State<CaleaSurveyAttemptScreen>
         _expire();
       }
     });
-    if (mounted)
+    if (mounted) {
       setState(() {
         _busy = false;
         _error = null;
       });
+    }
   }
 
   Future<void> _save(int questionId, dynamic value, String type) async {
@@ -110,13 +114,14 @@ class _CaleaSurveyAttemptScreenState extends State<CaleaSurveyAttemptScreen>
           'respuesta_texto': value,
       }, public: widget.publicAccess);
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(CaleaSurveyService.clean(e)),
             backgroundColor: Colors.red.shade700,
           ),
         );
+      }
     }
   }
 
@@ -124,8 +129,9 @@ class _CaleaSurveyAttemptScreenState extends State<CaleaSurveyAttemptScreen>
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      for (final entry in _texts.entries)
+      for (final entry in _texts.entries) {
         await _save(entry.key, entry.value.text.trim(), 'texto');
+      }
       final result = await CaleaSurveyService.finish(
         '${_attempt!['uuid']}',
         public: widget.publicAccess,
@@ -158,11 +164,12 @@ class _CaleaSurveyAttemptScreenState extends State<CaleaSurveyAttemptScreen>
       );
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _busy = false;
           _error = CaleaSurveyService.clean(e);
         });
+      }
     }
   }
 
@@ -226,9 +233,11 @@ class _CaleaSurveyAttemptScreenState extends State<CaleaSurveyAttemptScreen>
 
   @override
   Widget build(BuildContext context) {
-    if (_busy && _attempt == null)
+    if (_busy && _attempt == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    if (_attempt == null)
+    }
+
+    if (_attempt == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Encuesta CALEA')),
         body: Center(
@@ -238,6 +247,7 @@ class _CaleaSurveyAttemptScreenState extends State<CaleaSurveyAttemptScreen>
           ),
         ),
       );
+    }
     final survey = Map<String, dynamic>.from(_attempt!['encuesta'] as Map);
     final questions = (survey['preguntas'] as List? ?? const [])
         .map((e) => Map<String, dynamic>.from(e as Map))

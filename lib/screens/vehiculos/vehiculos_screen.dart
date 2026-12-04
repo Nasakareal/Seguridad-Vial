@@ -909,6 +909,7 @@ class _VehiculosScreenState extends State<VehiculosScreen> {
                 final marca = _safeText(v['marca']);
                 final linea = _safeText(v['linea']);
                 final placas = _safeText(v['placas']);
+                final numeroEconomico = _safeText(v['numero_economico']);
                 final permisoCircular = _safeText(v['permiso_circular']);
                 final modelo = _safeText(v['modelo']);
                 final conductor = _conductorNombre(v);
@@ -946,6 +947,8 @@ class _VehiculosScreenState extends State<VehiculosScreen> {
                             placas == '—'
                                 ? 'Permiso: $permisoCircular  •  Modelo: $modelo'
                                 : 'Placas: $placas  •  Modelo: $modelo',
+                            if (numeroEconomico != '—')
+                              'Número económico: $numeroEconomico',
                             'Conductor: $conductor',
                             if ((inventario ?? '').isNotEmpty)
                               'Inventario: $inventario',

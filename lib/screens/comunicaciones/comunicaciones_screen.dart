@@ -612,7 +612,7 @@ class _TarjetaChat extends StatelessWidget {
             border: Border.all(
               color: tienePendientes
                   ? Colors.green.withValues(alpha: .35)
-                  : Theme.of(context).dividerColor.withOpacity(.25),
+                  : Theme.of(context).dividerColor.withValues(alpha: .25),
             ),
           ),
           child: Row(
@@ -672,9 +672,11 @@ class _TarjetaChat extends StatelessWidget {
                               fontWeight: tienePendientes
                                   ? FontWeight.w600
                                   : FontWeight.normal,
-                              color: Theme.of(
-                                context,
-                              ).textTheme.bodyMedium?.color?.withOpacity(.75),
+                              color: Theme.of(context)
+                                  .textTheme
+                                  .bodyMedium
+                                  ?.color
+                                  ?.withValues(alpha: .75),
                             ),
                           ),
                         ),
@@ -715,7 +717,9 @@ class _ResumenEnviadas extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primary.withOpacity(.12),
+                color: Theme.of(
+                  context,
+                ).colorScheme.primary.withValues(alpha: .12),
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -812,7 +816,9 @@ class _TarjetaRecibida extends StatelessWidget {
     final color = _colorTipo(comunicacion.tipo, context);
 
     return Material(
-      color: noLeida ? color.withOpacity(.08) : Theme.of(context).cardColor,
+      color: noLeida
+          ? color.withValues(alpha: .08)
+          : Theme.of(context).cardColor,
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
@@ -823,8 +829,8 @@ class _TarjetaRecibida extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: noLeida
-                  ? color.withOpacity(.35)
-                  : Theme.of(context).dividerColor.withOpacity(.25),
+                  ? color.withValues(alpha: .35)
+                  : Theme.of(context).dividerColor.withValues(alpha: .25),
             ),
           ),
           child: Row(
@@ -886,7 +892,7 @@ class _TarjetaRecibida extends StatelessWidget {
                             : FontWeight.normal,
                         color: Theme.of(
                           context,
-                        ).textTheme.bodyMedium?.color?.withOpacity(.75),
+                        ).textTheme.bodyMedium?.color?.withValues(alpha: .75),
                       ),
                     ),
                     if (comunicacion.tieneImagenes) ...[
@@ -949,7 +955,7 @@ class _TarjetaEnviada extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: Theme.of(context).dividerColor.withOpacity(.25),
+              color: Theme.of(context).dividerColor.withValues(alpha: .25),
             ),
           ),
           child: Row(
@@ -1063,7 +1069,7 @@ class _TipoChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: color.withOpacity(.10),
+        color: color.withValues(alpha: .10),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
@@ -1091,7 +1097,7 @@ class _TipoAvatar extends StatelessWidget {
       width: 44,
       height: 44,
       decoration: BoxDecoration(
-        color: color.withOpacity(.12),
+        color: color.withValues(alpha: .12),
         shape: BoxShape.circle,
       ),
       child: Icon(_iconoTipo(comunicacion.tipo), color: color, size: 22),
@@ -1208,7 +1214,9 @@ class _EstadoVacio extends StatelessWidget {
             Icon(
               icon,
               size: 58,
-              color: Theme.of(context).colorScheme.primary.withOpacity(.5),
+              color: Theme.of(
+                context,
+              ).colorScheme.primary.withValues(alpha: .5),
             ),
             const SizedBox(height: 16),
             Text(
@@ -1225,7 +1233,7 @@ class _EstadoVacio extends StatelessWidget {
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(
                   context,
-                ).textTheme.bodyMedium?.color?.withOpacity(.65),
+                ).textTheme.bodyMedium?.color?.withValues(alpha: .65),
               ),
             ),
           ],

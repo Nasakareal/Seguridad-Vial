@@ -359,6 +359,23 @@ class VehiculoFormService {
     return value.trim().toUpperCase().replaceAll(RegExp(r'[\s\-\._,]'), '');
   }
 
+  static String? normalizeNumeroEconomico(String? value) {
+    final cleaned = (value ?? '').trim().toUpperCase().replaceAll(
+      RegExp(r'\s+'),
+      ' ',
+    );
+    return cleaned.isEmpty ? null : cleaned;
+  }
+
+  static String? validateNumeroEconomico(String? value) {
+    final cleaned = normalizeNumeroEconomico(value);
+    if (cleaned == null) return null;
+    if (cleaned.length > 50) {
+      return 'Número económico: máximo 50 caracteres';
+    }
+    return null;
+  }
+
   static String? normalizeSerie(String value) {
     final cleaned = value.trim().toUpperCase().replaceAll(
       RegExp(r'[\s\-\._,]'),

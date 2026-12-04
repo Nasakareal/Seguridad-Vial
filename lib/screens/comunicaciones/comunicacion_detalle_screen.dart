@@ -242,7 +242,7 @@ class _ComunicacionDetalleScreenState extends State<ComunicacionDetalleScreen> {
               width: 50,
               height: 50,
               decoration: BoxDecoration(
-                color: color.withOpacity(.12),
+                color: color.withValues(alpha: .12),
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -264,7 +264,7 @@ class _ComunicacionDetalleScreenState extends State<ComunicacionDetalleScreen> {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: color.withOpacity(.12),
+                          color: color.withValues(alpha: .12),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(

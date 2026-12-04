@@ -92,7 +92,7 @@ class MensajeBurbuja extends StatelessWidget {
                   Text(
                     _hora(mensaje.enviadoAt),
                     style: TextStyle(
-                      color: colorTexto.withOpacity(.65),
+                      color: colorTexto.withValues(alpha: .65),
                       fontSize: 10,
                     ),
                   ),
@@ -101,7 +101,7 @@ class MensajeBurbuja extends StatelessWidget {
                     Icon(
                       Icons.done,
                       size: 13,
-                      color: colorTexto.withOpacity(.65),
+                      color: colorTexto.withValues(alpha: .65),
                     ),
                   ],
                 ],

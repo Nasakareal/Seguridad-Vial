@@ -7,6 +7,7 @@ import 'package:fl_chart/fl_chart.dart';
 import '../../app/routes.dart';
 import '../../services/auth_service.dart';
 import '../../services/gruas_catalog_service.dart';
+import '../../services/gruas_excel_service.dart';
 import '../../services/gruas_share_service.dart';
 
 // CAMBIO: ahora importamos el SHOW
@@ -45,6 +46,7 @@ class _GruasScreenState extends State<GruasScreen> {
   List<Map<String, dynamic>> _gruasView = <Map<String, dynamic>>[];
 
   final Set<int> _hiddenGruas = <int>{};
+  final Set<int> _exportandoExcel = <int>{};
   bool _hideZero = false;
   int _unidadFiltroId = 1;
   int _unidadRestringidaId = 1;
@@ -742,6 +744,58 @@ class _GruasScreenState extends State<GruasScreen> {
     }
   }
 
+  Future<void> _compartirGruaEnExcel(Map<String, dynamic> g) async {
+    final gruaId = _toInt(g['id']);
+    final nombre = (g['nombre'] ?? 'Sin nombre').toString().trim();
+    final vehiculos = _serviciosDeGrua(g);
+
+    if (vehiculos.isEmpty) {
+      _showInfo('No hay servicios para exportar en el periodo seleccionado.');
+      return;
+    }
+
+    setState(() => _exportandoExcel.add(gruaId));
+    try {
+      final rows = <GruaExcelRow>[];
+      for (var index = 0; index < vehiculos.length; index++) {
+        final v = vehiculos[index];
+        rows.add(
+          GruaExcelRow(
+            numero: index + 1,
+            servicioId: _toInt(v['servicio_id']),
+            fecha: (v['fecha_servicio'] ?? '').toString().trim(),
+            placas: (v['placas'] ?? '').toString().trim(),
+            marca: (v['marca'] ?? '').toString().trim(),
+            linea: (v['linea'] ?? '').toString().trim(),
+            modelo: (v['modelo'] ?? '').toString().trim(),
+            tipo: (v['tipo_vehiculo'] ?? v['tipo'] ?? '').toString().trim(),
+            color: (v['color'] ?? '').toString().trim(),
+            tieneSeguro: _toInt(v['tiene_seguro']) == 1,
+            aseguradora: (v['aseguradora'] ?? '').toString().trim(),
+            numeroInventario: (v['numero_inventario'] ?? '').toString().trim(),
+            corralon: (v['corralon'] ?? '').toString().trim(),
+            delegacion: _delegacionServicioLabel(v),
+            origen: _origenServicioLabel(v),
+            vehiculoId: _toInt(v['vehiculo_id']),
+          ),
+        );
+      }
+
+      await GruasExcelService.compartir(
+        gruaNombre: nombre,
+        periodo: _periodoShareLabel(),
+        servicios: rows,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      _showInfo('No se pudo generar el archivo de Excel.\n\n$e');
+    } finally {
+      if (mounted) {
+        setState(() => _exportandoExcel.remove(gruaId));
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final rango = _rangoLabel();
@@ -1265,7 +1319,7 @@ class _GruasScreenState extends State<GruasScreen> {
                   : 'Servicios (semana): $conteo',
             ),
             trailing: SizedBox(
-              width: 96,
+              width: 144,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 mainAxisSize: MainAxisSize.min,
@@ -1278,6 +1332,22 @@ class _GruasScreenState extends State<GruasScreen> {
                       width: 22,
                       height: 22,
                     ),
+                  ),
+                  IconButton(
+                    tooltip: 'Generar Excel',
+                    onPressed: _exportandoExcel.contains(gruaId)
+                        ? null
+                        : () => _compartirGruaEnExcel(g),
+                    icon: _exportandoExcel.contains(gruaId)
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(
+                            Icons.table_view_outlined,
+                            color: Color(0xFF217346),
+                          ),
                   ),
                   IconButton(
                     tooltip: 'Ocultar esta grúa',

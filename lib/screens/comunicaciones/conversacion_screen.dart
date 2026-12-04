@@ -978,6 +978,7 @@ class _AudioPttState extends State<_AudioPtt> {
 
   Future<void> _toggle() async {
     if (_loading) return;
+
     if (_playing) {
       await _player.stop();
       if (mounted) setState(() => _playing = false);
@@ -985,12 +986,28 @@ class _AudioPttState extends State<_AudioPtt> {
     }
 
     setState(() => _loading = true);
+
     try {
+      await _player.setAudioContext(
+        AudioContext(
+          android: AudioContextAndroid(
+            contentType: AndroidContentType.speech,
+            usageType: AndroidUsageType.media,
+            audioFocus: AndroidAudioFocus.gainTransient,
+          ),
+        ),
+      );
+
       _bytes ??= await widget.service.descargarAdjunto(widget.adjunto.url);
+
       await _player.play(BytesSource(_bytes!));
-      if (mounted) setState(() => _playing = true);
+
+      if (mounted) {
+        setState(() => _playing = true);
+      }
     } catch (_) {
       if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('No fue posible reproducir el audio PTT.'),
