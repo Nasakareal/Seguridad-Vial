@@ -23,25 +23,6 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 
-	<!-- Permite que seguridadvial://open abra la app desde Safari. -->
-	<key>CFBundleURLTypes</key>
-	<array>
-		<dict>
-			<key>CFBundleTypeRole</key>
-			<string>Editor</string>
-			<key>CFBundleURLName</key>
-			<string>com.nasaka.seguridadvial</string>
-			<key>CFBundleURLSchemes</key>
-			<array>
-				<string>seguridadvial</string>
-			</array>
-		</dict>
-	</array>
-
-	<!-- El enlace inicia la app y AuthGate decide la pantalla correspondiente. -->
-	<key>FlutterDeepLinkingEnabled</key>
-	<false/>
-
 	<key>CFBundleShortVersionString</key>
 	<string>$(FLUTTER_BUILD_NAME)</string>
 

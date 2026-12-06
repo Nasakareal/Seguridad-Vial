@@ -15,12 +15,10 @@ void main() {
     expect(manifest, contains('flutter_deeplinking_enabled'));
   });
 
-  test('iOS registra seguridadvial y conserva el arranque por AuthGate', () {
+  test('iOS arranca sin el esquema que causó la regresión', () {
     final infoPlist = File('ios/Runner/Info.plist').readAsStringSync();
 
-    expect(infoPlist, contains('<key>CFBundleURLTypes</key>'));
-    expect(infoPlist, contains('<string>seguridadvial</string>'));
-    expect(infoPlist, contains('<key>FlutterDeepLinkingEnabled</key>'));
-    expect(infoPlist, contains('<false/>'));
+    expect(infoPlist, isNot(contains('<key>CFBundleURLTypes</key>')));
+    expect(infoPlist, isNot(contains('<key>FlutterDeepLinkingEnabled</key>')));
   });
 }
