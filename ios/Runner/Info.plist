@@ -23,6 +23,21 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 
+	<!-- Permite abrir la app sin modificar la ruta inicial de Flutter. -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>com.nasaka.seguridadvial</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>seguridadvial</string>
+			</array>
+		</dict>
+	</array>
+
 	<key>CFBundleShortVersionString</key>
 	<string>$(FLUTTER_BUILD_NAME)</string>
 

@@ -15,10 +15,17 @@ void main() {
     expect(manifest, contains('flutter_deeplinking_enabled'));
   });
 
-  test('iOS arranca sin el esquema que causó la regresión', () {
+  test('iOS registra el esquema sin alterar el arranque de Flutter', () {
     final infoPlist = File('ios/Runner/Info.plist').readAsStringSync();
+    final appDelegate = File('ios/Runner/AppDelegate.swift').readAsStringSync();
 
-    expect(infoPlist, isNot(contains('<key>CFBundleURLTypes</key>')));
+    expect(infoPlist, contains('<key>CFBundleURLTypes</key>'));
+    expect(infoPlist, contains('<string>seguridadvial</string>'));
     expect(infoPlist, isNot(contains('<key>FlutterDeepLinkingEnabled</key>')));
+    expect(
+      appDelegate,
+      contains('private let appLaunchScheme = "seguridadvial"'),
+    );
+    expect(appDelegate, contains('open url: URL'));
   });
 }
