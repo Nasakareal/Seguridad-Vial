@@ -15,17 +15,15 @@ void main() {
     expect(manifest, contains('flutter_deeplinking_enabled'));
   });
 
-  test('iOS registra el esquema sin alterar el arranque de Flutter', () {
+  test('iOS no expone el enlace forzado y siempre arranca por AuthGate', () {
     final infoPlist = File('ios/Runner/Info.plist').readAsStringSync();
     final appDelegate = File('ios/Runner/AppDelegate.swift').readAsStringSync();
 
-    expect(infoPlist, contains('<key>CFBundleURLTypes</key>'));
-    expect(infoPlist, contains('<string>seguridadvial</string>'));
-    expect(infoPlist, isNot(contains('<key>FlutterDeepLinkingEnabled</key>')));
-    expect(
-      appDelegate,
-      contains('private let appLaunchScheme = "seguridadvial"'),
-    );
-    expect(appDelegate, contains('open url: URL'));
+    expect(infoPlist, isNot(contains('<key>CFBundleURLTypes</key>')));
+    expect(infoPlist, isNot(contains('<string>seguridadvial</string>')));
+    expect(infoPlist, contains('<key>FlutterDeepLinkingEnabled</key>'));
+    expect(infoPlist, contains('<false/>'));
+    expect(appDelegate, isNot(contains('appLaunchScheme')));
+    expect(appDelegate, isNot(contains('open url: URL')));
   });
 }
