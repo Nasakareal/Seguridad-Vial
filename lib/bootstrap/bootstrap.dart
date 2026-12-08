@@ -58,20 +58,27 @@ Future<bool> bootstrapApp({required void Function(String step) onStep}) async {
       return true;
     };
 
-    onStep('Inicializando Firebase...');
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    ).timeout(
-      const Duration(seconds: 15),
-      onTimeout: () =>
-          throw Exception('TIMEOUT: Firebase.initializeApp tardó demasiado.'),
-    );
+    // Modo de recuperación iOS: la sesión y los módulos HTTP deben arrancar
+    // aunque Firebase/APNs o el plugin de notificaciones fallen en el proceso
+    // nativo. Se reactivarán fuera del arranque cuando haya una build estable.
+    final enableNativeMessaging = !Platform.isIOS;
 
-    if (supportsPushMessaging) {
+    if (enableNativeMessaging) {
+      onStep('Inicializando Firebase...');
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      ).timeout(
+        const Duration(seconds: 15),
+        onTimeout: () =>
+            throw Exception('TIMEOUT: Firebase.initializeApp tardó demasiado.'),
+      );
+    }
+
+    if (enableNativeMessaging && supportsPushMessaging) {
       FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
     }
 
-    if (supportsLocalNotifications) {
+    if (enableNativeMessaging && supportsLocalNotifications) {
       onStep('Inicializando notificaciones locales...');
       await initLocalNotifications().timeout(
         const Duration(seconds: 10),
@@ -90,7 +97,9 @@ Future<bool> bootstrapApp({required void Function(String step) onStep}) async {
       onStep('Modo prueba desktop: notificaciones desactivadas.');
     }
 
-    AppLifecycleObserver.ensureInstalled();
+    if (enableNativeMessaging) {
+      AppLifecycleObserver.ensureInstalled();
+    }
 
     onStep('Inicializando servicio de ubicación...');
     if (Platform.isAndroid) {
@@ -139,7 +148,9 @@ Future<bool> bootstrapApp({required void Function(String step) onStep}) async {
           throw Exception('TIMEOUT: AuthService.isLoggedIn tardó demasiado.'),
     );
 
-    unawaited(_setupPushNonBlocking(logged: logged));
+    if (enableNativeMessaging) {
+      unawaited(_setupPushNonBlocking(logged: logged));
+    }
 
     if (logged) {
       unawaited(OfflineSyncService.flushPending());

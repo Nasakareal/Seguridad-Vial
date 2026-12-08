@@ -15,14 +15,34 @@ void main() {
     expect(manifest, contains('flutter_deeplinking_enabled'));
   });
 
-  test('iOS no conserva ninguna configuración del enlace forzado', () {
+  test('iOS no expone el enlace forzado y siempre arranca por AuthGate', () {
     final infoPlist = File('ios/Runner/Info.plist').readAsStringSync();
     final appDelegate = File('ios/Runner/AppDelegate.swift').readAsStringSync();
 
     expect(infoPlist, isNot(contains('<key>CFBundleURLTypes</key>')));
     expect(infoPlist, isNot(contains('<string>seguridadvial</string>')));
-    expect(infoPlist, isNot(contains('<key>FlutterDeepLinkingEnabled</key>')));
+    expect(infoPlist, contains('<key>FlutterDeepLinkingEnabled</key>'));
+    expect(infoPlist, contains('<false/>'));
     expect(appDelegate, isNot(contains('appLaunchScheme')));
     expect(appDelegate, isNot(contains('open url: URL')));
+    expect(appDelegate, isNot(contains('registerForRemoteNotifications')));
+    expect(appDelegate, isNot(contains('UNUserNotificationCenter')));
+  });
+
+  test('iOS usa arranque seguro sin Firebase ni notificaciones nativas', () {
+    final bootstrap = File('lib/bootstrap/bootstrap.dart').readAsStringSync();
+
+    expect(
+      bootstrap,
+      contains('final enableNativeMessaging = !Platform.isIOS'),
+    );
+    expect(
+      bootstrap,
+      contains('if (enableNativeMessaging && supportsPushMessaging)'),
+    );
+    expect(
+      bootstrap,
+      contains('if (enableNativeMessaging && supportsLocalNotifications)'),
+    );
   });
 }
