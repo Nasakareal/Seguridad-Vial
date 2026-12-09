@@ -31,6 +31,9 @@ void main() {
 
   test('iOS usa arranque seguro sin Firebase ni notificaciones nativas', () {
     final bootstrap = File('lib/bootstrap/bootstrap.dart').readAsStringSync();
+    final platformSupport = File(
+      'lib/core/platform_support.dart',
+    ).readAsStringSync();
 
     expect(
       bootstrap,
@@ -44,5 +47,24 @@ void main() {
       bootstrap,
       contains('if (enableNativeMessaging && supportsLocalNotifications)'),
     );
+    expect(
+      platformSupport,
+      contains('return Platform.isAndroid || Platform.isMacOS;'),
+    );
+  });
+
+  test('iOS declara soporte real para iPhone y iPad', () {
+    final infoPlist = File('ios/Runner/Info.plist').readAsStringSync();
+    final xcodeProject = File(
+      'ios/Runner.xcodeproj/project.pbxproj',
+    ).readAsStringSync();
+
+    expect(infoPlist, contains('<integer>1</integer>'));
+    expect(infoPlist, contains('<integer>2</integer>'));
+    expect(
+      infoPlist,
+      contains('<key>UISupportedInterfaceOrientations~ipad</key>'),
+    );
+    expect(xcodeProject, contains('TARGETED_DEVICE_FAMILY = "1,2";'));
   });
 }
