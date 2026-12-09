@@ -21,36 +21,50 @@ void main() {
 
     expect(infoPlist, isNot(contains('<key>CFBundleURLTypes</key>')));
     expect(infoPlist, isNot(contains('<string>seguridadvial</string>')));
-    expect(infoPlist, contains('<key>FlutterDeepLinkingEnabled</key>'));
-    expect(infoPlist, contains('<false/>'));
+    expect(infoPlist, isNot(contains('<key>FlutterDeepLinkingEnabled</key>')));
     expect(appDelegate, isNot(contains('appLaunchScheme')));
     expect(appDelegate, isNot(contains('open url: URL')));
     expect(appDelegate, isNot(contains('registerForRemoteNotifications')));
-    expect(appDelegate, isNot(contains('UNUserNotificationCenter')));
+    expect(
+      appDelegate,
+      contains('UNUserNotificationCenter.current().delegate'),
+    );
+    expect(
+      appDelegate.indexOf('UNUserNotificationCenter.current().delegate'),
+      lessThan(appDelegate.indexOf('GeneratedPluginRegistrant.register')),
+    );
   });
 
-  test('iOS usa arranque seguro sin Firebase ni notificaciones nativas', () {
+  test('iOS muestra la app antes de inicializar Firebase y APNs', () {
     final bootstrap = File('lib/bootstrap/bootstrap.dart').readAsStringSync();
     final platformSupport = File(
       'lib/core/platform_support.dart',
     ).readAsStringSync();
 
-    expect(
-      bootstrap,
-      contains('final enableNativeMessaging = !Platform.isIOS'),
-    );
-    expect(
-      bootstrap,
-      contains('if (enableNativeMessaging && supportsPushMessaging)'),
-    );
-    expect(
-      bootstrap,
-      contains('if (enableNativeMessaging && supportsLocalNotifications)'),
-    );
+    expect(bootstrap, contains('final deferNativeMessaging = Platform.isIOS'));
+    expect(bootstrap, contains('addPostFrameCallback'));
+    expect(bootstrap, contains('_initializeIosMessagingAfterLaunch'));
     expect(
       platformSupport,
-      contains('return Platform.isAndroid || Platform.isMacOS;'),
+      contains(
+        'return Platform.isAndroid || Platform.isIOS || Platform.isMacOS;',
+      ),
     );
+  });
+
+  test('navegación no toca Firebase hasta que mensajería esté lista', () {
+    final nav = File('lib/app/nav.dart').readAsStringSync();
+
+    final readinessGuard = nav.indexOf('!nativeMessagingReady.value');
+    final firebaseAccess = nav.indexOf('FirebaseMessaging.instance');
+    final communicationAccess = nav.indexOf(
+      'ComunicacionNotificationService.instance',
+    );
+
+    expect(nav, contains('nativeMessagingReady.addListener'));
+    expect(readinessGuard, greaterThanOrEqualTo(0));
+    expect(firebaseAccess, greaterThan(readinessGuard));
+    expect(communicationAccess, greaterThan(readinessGuard));
   });
 
   test('iOS declara soporte real para iPhone y iPad', () {

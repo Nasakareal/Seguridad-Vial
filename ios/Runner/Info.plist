@@ -23,10 +23,6 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 
-	<!-- iOS siempre inicia por AuthGate; ningún enlace externo cambia la ruta inicial. -->
-	<key>FlutterDeepLinkingEnabled</key>
-	<false/>
-
 	<key>CFBundleShortVersionString</key>
 	<string>$(FLUTTER_BUILD_NAME)</string>
 

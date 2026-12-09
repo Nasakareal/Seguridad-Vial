@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'native_messaging_state.dart';
 import '../services/push_service.dart';
 import '../services/offline_sync_service.dart';
 import '../services/tracking_service.dart';
@@ -19,9 +20,11 @@ class AppLifecycleObserver with WidgetsBindingObserver {
       try {
         AuthService.refreshSessionContext();
       } catch (_) {}
-      try {
-        PushService.registerDeviceToken(reason: 'app_resumed');
-      } catch (_) {}
+      if (nativeMessagingReady.value) {
+        try {
+          PushService.registerDeviceToken(reason: 'app_resumed');
+        } catch (_) {}
+      }
       try {
         OfflineSyncService.flushPending();
       } catch (_) {}

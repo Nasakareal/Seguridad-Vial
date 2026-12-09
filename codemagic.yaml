@@ -4,7 +4,9 @@ workflows:
     max_build_duration: 60
 
     environment:
-      flutter: 3.32.7
+      # Debe coincidir con la versión usada para validar el proyecto localmente.
+      # 3.32.7 producía un motor iOS muy anterior al sistema de revisión actual.
+      flutter: 3.50.2
 
     scripts:
       - name: Show Flutter version

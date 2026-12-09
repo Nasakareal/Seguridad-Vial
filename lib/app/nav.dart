@@ -5,6 +5,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../core/globals.dart';
 import '../core/platform_support.dart';
+import '../bootstrap/native_messaging_state.dart';
 import '../bootstrap/push_handlers.dart';
 import '../services/comunicacion_notification_service.dart';
 import '../services/auth_service.dart';
@@ -23,12 +24,24 @@ class _PushNavBinderState extends State<PushNavBinder> {
   StreamSubscription<RemoteMessage>? _subOnMessage;
   StreamSubscription<RemoteMessage>? _subOnOpen;
   StreamSubscription<ComunicacionPushEvento>? _subComunicaciones;
+  bool _messagingBound = false;
 
   @override
   void initState() {
     super.initState();
 
+    nativeMessagingReady.addListener(_bindMessagingWhenReady);
+    _bindMessagingWhenReady();
+  }
+
+  void _bindMessagingWhenReady() {
+    if (_messagingBound || !nativeMessagingReady.value || !mounted) {
+      return;
+    }
+    _messagingBound = true;
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       flushPendingPushTap();
 
       final inicial = ComunicacionNotificationService.instance
@@ -44,10 +57,6 @@ class _PushNavBinderState extends State<PushNavBinder> {
             _abrirComunicacion(evento);
           }
         });
-
-    if (!supportsPushMessaging) {
-      return;
-    }
 
     FirebaseMessaging.instance.getInitialMessage().then((msg) async {
       if (msg == null) return;
@@ -133,6 +142,7 @@ class _PushNavBinderState extends State<PushNavBinder> {
 
   @override
   void dispose() {
+    nativeMessagingReady.removeListener(_bindMessagingWhenReady);
     _subOnMessage?.cancel();
     _subOnOpen?.cancel();
     _subComunicaciones?.cancel();

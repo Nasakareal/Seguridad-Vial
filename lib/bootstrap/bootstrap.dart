@@ -19,6 +19,7 @@ import '../services/tracking_task.dart';
 
 import 'local_notifications.dart';
 import 'lifecycle_observer.dart';
+import 'native_messaging_state.dart';
 import 'push_handlers.dart';
 
 Future<bool> bootstrapApp({required void Function(String step) onStep}) async {
@@ -58,47 +59,14 @@ Future<bool> bootstrapApp({required void Function(String step) onStep}) async {
       return true;
     };
 
-    // Modo de recuperación iOS: la sesión y los módulos HTTP deben arrancar
-    // aunque Firebase/APNs o el plugin de notificaciones fallen en el proceso
-    // nativo. Se reactivarán fuera del arranque cuando haya una build estable.
-    final enableNativeMessaging = !Platform.isIOS;
+    // La renovación de sesión y el vaciado offline no dependen de Firebase.
+    AppLifecycleObserver.ensureInstalled();
 
-    if (enableNativeMessaging) {
-      onStep('Inicializando Firebase...');
-      await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform,
-      ).timeout(
-        const Duration(seconds: 15),
-        onTimeout: () =>
-            throw Exception('TIMEOUT: Firebase.initializeApp tardó demasiado.'),
-      );
-    }
-
-    if (enableNativeMessaging && supportsPushMessaging) {
-      FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
-    }
-
-    if (enableNativeMessaging && supportsLocalNotifications) {
-      onStep('Inicializando notificaciones locales...');
-      await initLocalNotifications().timeout(
-        const Duration(seconds: 10),
-        onTimeout: () =>
-            throw Exception('TIMEOUT: initLocalNotifications tardó demasiado.'),
-      );
-
-      onStep('Inicializando mensajes y comunicaciones...');
-      await ComunicacionNotificationService.instance.inicializar().timeout(
-        const Duration(seconds: 10),
-        onTimeout: () => throw Exception(
-          'TIMEOUT: las notificaciones de comunicaciones tardaron demasiado.',
-        ),
-      );
-    } else if (isDesktopTestPlatform) {
-      onStep('Modo prueba desktop: notificaciones desactivadas.');
-    }
-
-    if (enableNativeMessaging) {
-      AppLifecycleObserver.ensureInstalled();
+    // En iOS Firebase/APNs se inicia después del primer frame. Un fallo o una
+    // demora de los servicios nativos nunca debe impedir que aparezca el login.
+    final deferNativeMessaging = Platform.isIOS;
+    if (!deferNativeMessaging) {
+      await _initializeNativeMessaging(onStep: onStep);
     }
 
     onStep('Inicializando servicio de ubicación...');
@@ -148,7 +116,11 @@ Future<bool> bootstrapApp({required void Function(String step) onStep}) async {
           throw Exception('TIMEOUT: AuthService.isLoggedIn tardó demasiado.'),
     );
 
-    if (enableNativeMessaging) {
+    if (deferNativeMessaging) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        unawaited(_initializeIosMessagingAfterLaunch(logged: logged));
+      });
+    } else if (nativeMessagingReady.value) {
       unawaited(_setupPushNonBlocking(logged: logged));
     }
 
@@ -161,6 +133,63 @@ Future<bool> bootstrapApp({required void Function(String step) onStep}) async {
   } catch (e, st) {
     reportBootFatal('$e\n\n$st');
     return false;
+  }
+}
+
+Future<bool> _initializeNativeMessaging({
+  required void Function(String step) onStep,
+}) async {
+  if (!supportsPushMessaging && !supportsLocalNotifications) {
+    if (isDesktopTestPlatform) {
+      onStep('Modo prueba desktop: notificaciones desactivadas.');
+    }
+    return false;
+  }
+
+  onStep('Inicializando Firebase...');
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  ).timeout(
+    const Duration(seconds: 15),
+    onTimeout: () =>
+        throw Exception('TIMEOUT: Firebase.initializeApp tardó demasiado.'),
+  );
+
+  if (supportsPushMessaging) {
+    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+  }
+
+  if (supportsLocalNotifications) {
+    onStep('Inicializando notificaciones locales...');
+    await initLocalNotifications().timeout(
+      const Duration(seconds: 10),
+      onTimeout: () =>
+          throw Exception('TIMEOUT: initLocalNotifications tardó demasiado.'),
+    );
+
+    onStep('Inicializando mensajes y comunicaciones...');
+    await ComunicacionNotificationService.instance.inicializar().timeout(
+      const Duration(seconds: 10),
+      onTimeout: () => throw Exception(
+        'TIMEOUT: las notificaciones de comunicaciones tardaron demasiado.',
+      ),
+    );
+  }
+
+  markNativeMessagingReady();
+  return true;
+}
+
+Future<void> _initializeIosMessagingAfterLaunch({required bool logged}) async {
+  try {
+    final ready = await _initializeNativeMessaging(onStep: (_) {});
+    if (ready) {
+      await _setupPushNonBlocking(logged: logged);
+    }
+  } catch (error, stack) {
+    // Firebase/APNs es una función auxiliar: si falla, la app sigue operativa
+    // y el error queda registrado para diagnóstico sin ocultar la interfaz.
+    reportAppIssue('IOS MESSAGING INIT: $error\n\n$stack');
   }
 }
 

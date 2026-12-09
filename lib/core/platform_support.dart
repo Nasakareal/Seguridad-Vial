@@ -4,15 +4,12 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 
 bool get supportsPushMessaging {
   if (kIsWeb) return false;
-  // iOS usa temporalmente arranque seguro sin Firebase/APNs. Mantener este
-  // valor en false también evita que PushNavBinder invoque FirebaseMessaging
-  // después del bootstrap sin una FirebaseApp inicializada.
-  return Platform.isAndroid || Platform.isMacOS;
+  return Platform.isAndroid || Platform.isIOS || Platform.isMacOS;
 }
 
 bool get supportsLocalNotifications {
   if (kIsWeb) return false;
-  return Platform.isAndroid || Platform.isMacOS;
+  return Platform.isAndroid || Platform.isIOS || Platform.isMacOS;
 }
 
 bool get supportsForegroundTaskShell {
