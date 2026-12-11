@@ -87,10 +87,10 @@ class _PushNavBinderState extends State<PushNavBinder> {
 
         if (supportsLocalNotifications) {
           await localNotifications.show(
-            DateTime.now().millisecondsSinceEpoch ~/ 1000,
-            title,
-            body,
-            const NotificationDetails(
+            id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
+            title: title,
+            body: body,
+            notificationDetails: const NotificationDetails(
               android: AndroidNotificationDetails(
                 'SV_ALERTAS',
                 'Alertas de Hechos',

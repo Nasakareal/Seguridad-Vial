@@ -28,6 +28,12 @@ class _DepositosVehicularesReporteScreenState
   bool _loading = true;
   bool _downloading = false;
   bool _filtersExpanded = false;
+  bool _excelView = false;
+  final _excelScroll = ScrollController();
+  Map<String, dynamic> _appliedFilters = {};
+  int _requestId = 0;
+  TimeOfDay? _hourFrom;
+  TimeOfDay? _hourTo;
   int _page = 1;
   int _perPage = 25;
   DateTime? _from;
@@ -60,6 +66,7 @@ class _DepositosVehicularesReporteScreenState
     for (final controller in [_search, _municipality, _line, _model, _color]) {
       controller.dispose();
     }
+    _excelScroll.dispose();
     super.dispose();
   }
 
@@ -68,6 +75,8 @@ class _DepositosVehicularesReporteScreenState
     'desde': _date(_from),
     'hasta': _date(_to),
     'fecha_campo': _dateField,
+    'hora_desde': _dateField == 'ingreso' ? _time(_hourFrom) : '',
+    'hora_hasta': _dateField == 'ingreso' ? _time(_hourTo) : '',
     'unidad_id': _unitId,
     'origen': _origin,
     'estado': _status,
@@ -85,35 +94,41 @@ class _DepositosVehicularesReporteScreenState
     return entry.value != null && entry.value.toString().trim().isNotEmpty;
   }).length;
 
-  Future<void> _load({int? page}) async {
+  Future<void> _load({int? page, bool useApplied = false}) async {
+    final requestId = ++_requestId;
     final targetPage = page ?? _page;
+    final filters = Map<String, dynamic>.of(useApplied ? _appliedFilters : _filters);
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
       final result = await _service.fetch(
-        filters: _filters,
+        filters: filters,
         page: targetPage,
         perPage: _perPage,
       );
-      if (!mounted) return;
+      if (!mounted || requestId != _requestId) return;
       setState(() {
+        _appliedFilters = filters;
         _data = result;
         _page = result.currentPage;
+        if (const [25, 50, 100].contains(result.perPage)) {
+          _perPage = result.perPage;
+        }
       });
     } catch (error) {
-      if (mounted) setState(() => _error = error);
+      if (mounted && requestId == _requestId) setState(() => _error = error);
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && requestId == _requestId) setState(() => _loading = false);
     }
   }
 
   Future<void> _download() async {
-    if (_downloading) return;
+    if (_downloading || _loading || _error != null || _data == null) return;
     setState(() => _downloading = true);
     try {
-      final bytes = await _service.downloadExcel(filters: _filters);
+      final bytes = await _service.downloadExcel(filters: _appliedFilters);
       if (bytes.isEmpty) {
         throw Exception('El servidor devolvió un archivo vacío.');
       }
@@ -149,6 +164,8 @@ class _DepositosVehicularesReporteScreenState
     setState(() {
       _setDefaultDateRange();
       _dateField = 'ingreso';
+      _hourFrom = null;
+      _hourTo = null;
       _unitId = null;
       _origin = null;
       _status = null;
@@ -164,7 +181,7 @@ class _DepositosVehicularesReporteScreenState
     final selected = await showDatePicker(
       context: context,
       initialDate: (from ? _from : _to) ?? DateTime.now(),
-      firstDate: DateTime(2020),
+      firstDate: DateTime(2000),
       lastDate: DateTime.now().add(const Duration(days: 365)),
     );
     if (selected == null || !mounted) return;
@@ -184,26 +201,47 @@ class _DepositosVehicularesReporteScreenState
     return Scaffold(
       backgroundColor: const Color(0xFFF1F5F9),
       appBar: AppBar(
+        backgroundColor: const Color(0xFF0F172A),
+        foregroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
         title: const Text('Depósitos vehiculares'),
         actions: [
           IconButton(
             tooltip: 'Actualizar',
-            onPressed: _loading ? null : _load,
+            onPressed: _loading ? null : () => _load(page: _page, useApplied: _data != null && _error == null),
             icon: const Icon(Icons.refresh),
           ),
         ],
       ),
       body: RefreshIndicator(
-        onRefresh: () => _load(page: _page),
+        onRefresh: () => _load(page: _page, useApplied: _data != null && _error == null),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
           children: [
-            _HeroCard(downloading: _downloading, onDownload: _download),
+            _HeroCard(
+              downloading: _downloading,
+              canDownload: !_loading && _error == null && _data != null,
+              onDownload: _download,
+            ),
             const SizedBox(height: 12),
-            if (_data != null) _SummaryGrid(summary: _data!.summary),
+            if (_data != null) ...[
+              _SummaryGrid(summary: _data!.summary),
+              const Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: Text('Sin liberación registrada no implica permanencia confirmada en el depósito.', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+              ),
+            ],
             const SizedBox(height: 12),
             _buildFilters(),
+            if (_data != null && !_loading && _error == null)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  'Periodo aplicado: ${_appliedFilters['desde']?.toString().isNotEmpty == true ? _appliedFilters['desde'] : 'Sin inicio'} — ${_appliedFilters['hasta']?.toString().isNotEmpty == true ? _appliedFilters['hasta'] : 'Sin fin'}',
+                  style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                ),
+              ),
             const SizedBox(height: 12),
             if (_loading && _data == null)
               const Padding(
@@ -213,10 +251,14 @@ class _DepositosVehicularesReporteScreenState
             else if (_error != null)
               _ErrorCard(message: _cleanError(_error!), onRetry: _load)
             else if (_data != null) ...[
+              _buildViewSelector(),
+              const SizedBox(height: 8),
               _buildResultsHeader(),
               if (_loading) const LinearProgressIndicator(minHeight: 2),
               if (_data!.vehicles.isEmpty)
                 const _EmptyCard()
+              else if (_excelView)
+                _ExcelTable(page: _data!, controller: _excelScroll)
               else
                 for (final vehicle in _data!.vehicles)
                   _VehicleCard(vehicle: vehicle),
@@ -293,7 +335,7 @@ class _DepositosVehicularesReporteScreenState
                       (value) =>
                           setState(() => _dateField = value ?? 'ingreso'),
                       labels: const {
-                        'ingreso': 'Fecha de ingreso',
+                        'ingreso': 'Creación del registro',
                         'egreso': 'Fecha de egreso',
                       },
                       allowEmpty: false,
@@ -307,6 +349,14 @@ class _DepositosVehicularesReporteScreenState
                       ],
                     ),
                     const SizedBox(height: 10),
+                    if (_dateField == 'ingreso') ...[
+                      Row(children: [
+                        Expanded(child: _timeInput('Hora desde', true)),
+                        const SizedBox(width: 10),
+                        Expanded(child: _timeInput('Hora hasta', false)),
+                      ]),
+                      const SizedBox(height: 10),
+                    ],
                     _dropdownEntries('Unidad', _unitId, units, (value) {
                       setState(() => _unitId = value);
                     }),
@@ -317,7 +367,7 @@ class _DepositosVehicularesReporteScreenState
                           child: _dropdown(
                             'Origen',
                             _origin,
-                            const ['SINIESTROS', 'ACTIVIDADES', 'OTROS'],
+                            const ['CONDUCE CON LEGALIDAD', 'SINIESTROS', 'ACTIVIDADES', 'OTROS'],
                             (value) => setState(() => _origin = value),
                           ),
                         ),
@@ -329,7 +379,7 @@ class _DepositosVehicularesReporteScreenState
                             const ['sin_liberacion', 'liberado'],
                             (value) => setState(() => _status = value),
                             labels: const {
-                              'sin_liberacion': 'Sin liberación',
+                              'sin_liberacion': 'Sin liberación registrada',
                               'liberado': 'Liberado',
                             },
                           ),
@@ -448,15 +498,21 @@ class _DepositosVehicularesReporteScreenState
     ValueChanged<String?> onChanged, {
     bool allowEmpty = true,
   }) {
-    final safeValue = values.any((item) => item.key == value) ? value : null;
+    final entries = <MapEntry<String, String>>[
+      ...values,
+      if (value != null && !values.any((item) => item.key == value))
+        MapEntry(value, value),
+    ];
+    final safeValue = value;
     return DropdownButtonFormField<String>(
+      key: ValueKey('$label:$safeValue'),
       value: safeValue,
       isExpanded: true,
       decoration: InputDecoration(labelText: label),
       items: [
         if (allowEmpty)
           const DropdownMenuItem<String>(value: null, child: Text('Todos')),
-        for (final item in values)
+        for (final item in entries)
           DropdownMenuItem<String>(
             value: item.key,
             child: Text(item.value, overflow: TextOverflow.ellipsis),
@@ -491,6 +547,39 @@ class _DepositosVehicularesReporteScreenState
     );
   }
 
+  Widget _timeInput(String label, bool from) {
+    final value = from ? _hourFrom : _hourTo;
+    return OutlinedButton(
+      onPressed: () async {
+        final picked = await showTimePicker(
+          context: context,
+          initialTime: value ?? (from ? const TimeOfDay(hour: 0, minute: 0) : const TimeOfDay(hour: 23, minute: 59)),
+        );
+        if (!mounted || picked == null) return;
+        setState(() { if (from) { _hourFrom = picked; } else { _hourTo = picked; } });
+      },
+      child: Row(children: [
+        Expanded(child: Text('$label: ${value == null ? 'Todas' : _time(value)}')),
+        if (value != null) IconButton(
+          visualDensity: VisualDensity.compact,
+          tooltip: 'Quitar hora',
+          onPressed: () => setState(() { if (from) { _hourFrom = null; } else { _hourTo = null; } }),
+          icon: const Icon(Icons.close, size: 16),
+        ),
+      ]),
+    );
+  }
+
+  Widget _buildViewSelector() => SegmentedButton<bool>(
+    segments: const [
+      ButtonSegment(value: false, icon: Icon(Icons.view_agenda_outlined), label: Text('Tarjetas')),
+      ButtonSegment(value: true, icon: Icon(Icons.table_chart_outlined), label: Text('Vista Excel')),
+    ],
+    selected: {_excelView},
+    onSelectionChanged: (values) => setState(() => _excelView = values.first),
+    showSelectedIcon: false,
+  );
+
   Widget _buildResultsHeader() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(2, 4, 2, 10),
@@ -518,7 +607,7 @@ class _DepositosVehicularesReporteScreenState
                 : (value) {
                     if (value == null) return;
                     setState(() => _perPage = value);
-                    _load(page: 1);
+                    _load(page: 1, useApplied: true);
                   },
           ),
         ],
@@ -535,7 +624,7 @@ class _DepositosVehicularesReporteScreenState
           tooltip: 'Página anterior',
           onPressed: _loading || _page <= 1
               ? null
-              : () => _load(page: _page - 1),
+              : () => _load(page: _page - 1, useApplied: true),
           icon: const Icon(Icons.chevron_left),
         ),
         Padding(
@@ -549,7 +638,7 @@ class _DepositosVehicularesReporteScreenState
           tooltip: 'Página siguiente',
           onPressed: _loading || _page >= _data!.lastPage
               ? null
-              : () => _load(page: _page + 1),
+              : () => _load(page: _page + 1, useApplied: true),
           icon: const Icon(Icons.chevron_right),
         ),
       ],
@@ -559,16 +648,21 @@ class _DepositosVehicularesReporteScreenState
 
 class _HeroCard extends StatelessWidget {
   final bool downloading;
+  final bool canDownload;
   final VoidCallback onDownload;
 
-  const _HeroCard({required this.downloading, required this.onDownload});
+  const _HeroCard({required this.downloading, required this.canDownload, required this.onDownload});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
+        gradient: const LinearGradient(
+          colors: [Color(0xFF0F172A), Color(0xFF115E59)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
         borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
@@ -584,7 +678,7 @@ class _HeroCard extends StatelessWidget {
               SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Vehículos resguardados',
+                  'Control de depósitos',
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 21,
@@ -604,7 +698,7 @@ class _HeroCard extends StatelessWidget {
             style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFF059669),
             ),
-            onPressed: downloading ? null : onDownload,
+            onPressed: downloading || !canDownload ? null : onDownload,
             icon: downloading
                 ? const SizedBox.square(
                     dimension: 18,
@@ -629,27 +723,33 @@ class _SummaryGrid extends StatelessWidget {
     final cards = [
       (
         Icons.directions_car_outlined,
-        'Total',
-        summary.total,
+        'Registros',
+        '${summary.total}',
         const Color(0xFF2563EB),
       ),
       (
         Icons.lock_open_outlined,
         'Liberados',
-        summary.released,
+        '${summary.released}',
         const Color(0xFF059669),
       ),
       (
         Icons.warehouse_outlined,
-        'En resguardo',
-        summary.pendingRelease,
+        'Sin liberación registrada',
+        '${summary.pendingRelease}',
         const Color(0xFFD97706),
+      ),
+      (
+        Icons.pie_chart_outline,
+        'Porcentaje liberado',
+        '${(summary.total == 0 ? 0.0 : 100 * summary.released / summary.total).toStringAsFixed(1)}%',
+        const Color(0xFF7C3AED),
       ),
     ];
     return LayoutBuilder(
       builder: (context, constraints) {
-        final width = constraints.maxWidth >= 600
-            ? (constraints.maxWidth - 20) / 3
+        final width = constraints.maxWidth >= 760
+            ? (constraints.maxWidth - 30) / 4
             : (constraints.maxWidth - 10) / 2;
         return Wrap(
           spacing: 10,
@@ -662,20 +762,22 @@ class _SummaryGrid extends StatelessWidget {
                   margin: EdgeInsets.zero,
                   child: Padding(
                     padding: const EdgeInsets.all(13),
-                    child: Row(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 128),
+                      child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         CircleAvatar(
                           backgroundColor: item.$4.withValues(alpha: .12),
                           foregroundColor: item.$4,
                           child: Icon(item.$1),
                         ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
+                        const SizedBox(height: 8),
+                        Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                '${item.$3}',
+                                item.$3,
                                 style: const TextStyle(
                                   fontSize: 21,
                                   fontWeight: FontWeight.w900,
@@ -688,9 +790,9 @@ class _SummaryGrid extends StatelessWidget {
                                 ),
                               ),
                             ],
-                          ),
                         ),
                       ],
+                      ),
                     ),
                   ),
                 ),
@@ -761,19 +863,20 @@ class _VehicleCard extends StatelessWidget {
                 ),
                 Chip(
                   visualDensity: VisualDensity.compact,
-                  label: Text(vehicle.released ? 'Liberado' : 'En resguardo'),
+                  backgroundColor: vehicle.released ? const Color(0xFFD1FAE5) : const Color(0xFFFEF3C7),
+                  label: Text(vehicle.released ? 'Liberado' : 'Sin liberación', style: TextStyle(color: vehicle.released ? const Color(0xFF065F46) : const Color(0xFF92400E), fontSize: 11)),
                 ),
               ],
             ),
             const SizedBox(height: 12),
             _info(
               Icons.login,
-              'Ingreso: ${_displayDateText(vehicle.admissionDate)}',
+              'Creación: ${_displayDateText(vehicle.admissionDate, includeTime: true)}',
             ),
             if (vehicle.releaseDate.isNotEmpty)
               _info(
                 Icons.logout,
-                'Egreso: ${_displayDateText(vehicle.releaseDate)}${vehicle.releaseFolio.isEmpty ? '' : ' · Folio ${vehicle.releaseFolio}'}',
+                'Egreso: ${_displayDateText(vehicle.releaseDate)}' + (vehicle.releaseFolio.isEmpty ? '' : ' · Folio ${vehicle.releaseFolio}'),
               ),
             _info(
               Icons.location_on_outlined,
@@ -783,6 +886,14 @@ class _VehicleCard extends StatelessWidget {
               Icons.warehouse_outlined,
               vehicle.deposit.isEmpty ? 'Sin corralón' : vehicle.deposit,
             ),
+            if (vehicle.folioApp.isNotEmpty)
+              _info(Icons.receipt_long_outlined, 'Folio / ID: ${vehicle.folioApp}'),
+            if (vehicle.unitName.isNotEmpty)
+              _info(Icons.apartment, vehicle.unitName),
+            if (vehicle.conduct.isNotEmpty)
+              _info(Icons.description_outlined, vehicle.conduct),
+            if ([vehicle.infringement, vehicle.article, vehicle.legalBasis].any((value) => value.isNotEmpty))
+              _info(Icons.gavel, [vehicle.infringement, vehicle.article, vehicle.legalBasis].where((value) => value.isNotEmpty).join(' · ')),
             Wrap(
               spacing: 6,
               runSpacing: 6,
@@ -820,6 +931,129 @@ class _VehicleCard extends StatelessWidget {
     avatar: Icon(icon, size: 16),
     label: Text(text, overflow: TextOverflow.ellipsis),
   );
+}
+
+class _ExcelTable extends StatelessWidget {
+  final DepositosVehicularesReportePage page;
+  final ScrollController controller;
+
+  const _ExcelTable({required this.page, required this.controller});
+
+  static const _headers = [
+    'Núm.', 'Fecha de ingreso', 'Ticket CL / ID sistema', 'Inventario',
+    'Tipo', 'Marca / línea', 'Modelo / color', 'Placas / serie',
+    'Lugar de donde se retira', 'Origen', 'Tipo de conducta',
+    'Unidad', 'Corralón', 'Fecha de egreso', 'Estado',
+    'Infracción', 'Artículo', 'Fundamento legal',
+  ];
+
+  static const _widths = <double>[
+    56, 145, 150, 115, 130, 170, 145, 190, 240, 175, 180,
+    170, 185, 115, 200, 220, 155, 280,
+  ];
+
+  String _join(List<String> values) =>
+      values.where((value) => value.isNotEmpty).join(' / ');
+
+  List<String> _values(DepositoVehicularReporteRow row, int index) => [
+    '${(page.currentPage - 1) * page.perPage + index + 1}',
+    _displayDateText(row.admissionDate, includeTime: true),
+    row.folioApp.isEmpty ? '${row.vehicleId}' : row.folioApp,
+    row.inventory,
+    row.type,
+    _join([row.brand, row.line]),
+    _join([row.model, row.color]),
+    _join([row.plates, row.serialNumber]),
+    row.location,
+    row.origin,
+    row.conduct,
+    row.unitName.isNotEmpty ? row.unitName : (page.options.units[row.unitId] ?? row.unitId?.toString() ?? ''),
+    row.deposit,
+    _displayDateText(row.releaseDate),
+    row.released ? 'LIBERADO' : 'SIN LIBERACIÓN REGISTRADA',
+    row.infringement,
+    row.article,
+    row.legalBasis,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = [
+      for (var i = 0; i < page.vehicles.length; i++) _values(page.vehicles[i], i),
+    ];
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            color: const Color(0xFFECFDF5),
+            padding: const EdgeInsets.all(12),
+            child: const Row(
+              children: [
+                Icon(Icons.table_chart_outlined, color: Color(0xFF047857)),
+                SizedBox(width: 8),
+                Expanded(child: Text('Tabla de remolques · Desliza horizontalmente para ver las 18 columnas. La tabla muestra la página actual; el archivo Excel incluye todo el reporte filtrado.', style: TextStyle(color: Color(0xFF065F46), fontSize: 12))),
+              ],
+            ),
+          ),
+          SizedBox(
+            height: rows.length <= 3 ? 64.0 + rows.length * 76.0 : 400.0,
+            child: Scrollbar(
+              controller: controller,
+              thumbVisibility: true,
+              interactive: true,
+              child: SingleChildScrollView(
+                controller: controller,
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.only(bottom: 12),
+                child: SingleChildScrollView(
+                  primary: false,
+                  child: DataTable(
+                  headingRowColor: const WidgetStatePropertyAll(Color(0xFF0F766E)),
+                  headingTextStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12),
+                  headingRowHeight: 52,
+                  dataRowMinHeight: 48,
+                  dataRowMaxHeight: 76,
+                  horizontalMargin: 12,
+                  columnSpacing: 16,
+                  dividerThickness: 1,
+                  columns: [for (var i = 0; i < _headers.length; i++) DataColumn(label: SizedBox(width: _widths[i], child: Text(_headers[i], maxLines: 2)))],
+                  rows: [
+                    for (var i = 0; i < rows.length; i++)
+                      DataRow(
+                        color: WidgetStatePropertyAll(i.isEven ? Colors.white : const Color(0xFFF1F5F9)),
+                        cells: [
+                          for (var j = 0; j < rows[i].length; j++)
+                            DataCell(SizedBox(
+                              width: _widths[j],
+                              child: Tooltip(
+                                message: rows[i][j].isEmpty ? 'Sin dato' : rows[i][j],
+                                child: Text(
+                                  rows[i][j].isEmpty ? '—' : rows[i][j],
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: j == 14 ? FontWeight.w700 : FontWeight.normal,
+                                    color: j == 14 ? (page.vehicles[i].released ? const Color(0xFF047857) : const Color(0xFF92400E)) : const Color(0xFF334155),
+                                  ),
+                                ),
+                              ),
+                            )),
+                        ],
+                      ),
+                  ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _ErrorCard extends StatelessWidget {
@@ -883,12 +1117,15 @@ String _date(DateTime? value) {
 String _displayDate(DateTime value) =>
     '${value.day.toString().padLeft(2, '0')}/${value.month.toString().padLeft(2, '0')}/${value.year}';
 
-String _displayDateText(String value) {
+String _displayDateText(String value, {bool includeTime = false}) {
   final date = DateTime.tryParse(value);
-  return date == null
-      ? (value.isEmpty ? 'Sin fecha' : value)
-      : _displayDate(date);
+  if (date == null) return value.isEmpty ? 'Sin fecha' : value;
+  final day = _displayDate(date);
+  if (!includeTime || value.length <= 10) return day;
+  return '$day ${_time(TimeOfDay(hour: date.hour, minute: date.minute))}';
 }
+
+String _time(TimeOfDay? value) => value == null ? '' : '${value.hour.toString().padLeft(2, '0')}:${value.minute.toString().padLeft(2, '0')}';
 
 String _cleanError(Object error) =>
     error.toString().replaceFirst('Exception: ', '');

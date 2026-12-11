@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:isolate';
 
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:geolocator/geolocator.dart';
@@ -184,21 +183,21 @@ class TrackingTaskHandler extends TaskHandler {
   }
 
   @override
-  void onStart(DateTime timestamp, SendPort? sendPort) {
+  Future<void> onStart(DateTime timestamp, TaskStarter starter) async {
     unawaited(ResponseRouteRecorder.flushPending(apiBase: apiBase));
     unawaited(_refreshGuardPresence());
     unawaited(_sendLocationOnce());
   }
 
   @override
-  void onRepeatEvent(DateTime timestamp, SendPort? sendPort) {
+  void onRepeatEvent(DateTime timestamp) {
     unawaited(_refreshGuardPresence());
     unawaited(_sendLocationOnce());
   }
 
   @override
-  void onDestroy(DateTime timestamp, SendPort? sendPort) {
-    unawaited(TrackingGuardNotificationService.cancel());
+  Future<void> onDestroy(DateTime timestamp, bool isTimeout) async {
+    await TrackingGuardNotificationService.cancel();
   }
 
   @override

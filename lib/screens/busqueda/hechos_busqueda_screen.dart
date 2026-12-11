@@ -751,35 +751,39 @@ class _HechosBusquedaScreenState extends State<HechosBusquedaScreen> {
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(color: Colors.grey.shade200),
                           ),
-                          child: ListTile(
-                            onTap: () => _openResult(row),
+                          child: Material(
+                            color: Colors.transparent,
+                            borderRadius: BorderRadius.circular(16),
+                            child: ListTile(
+                              onTap: () => _openResult(row),
 
-                            leading: _leadingFoto(row),
+                              leading: _leadingFoto(row),
 
-                            // ✅ importantísimo: dale más aire a la tarjeta
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 10,
-                            ),
-
-                            // ✅ para que respete bien el alto del subtitle
-                            isThreeLine: true,
-
-                            title: Text(
-                              _titleFromRow(row),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w900,
+                              // ✅ importantísimo: dale más aire a la tarjeta
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 10,
                               ),
-                            ),
 
-                            // ✅ subtítulo fijo: dirección -> perito -> vehículo
-                            subtitle: _subtitleWidget(row),
+                              // ✅ para que respete bien el alto del subtitle
+                              isThreeLine: true,
 
-                            trailing: Icon(
-                              Icons.chevron_right,
-                              color: Colors.grey.shade500,
+                              title: Text(
+                                _titleFromRow(row),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+
+                              // ✅ subtítulo fijo: dirección -> perito -> vehículo
+                              subtitle: _subtitleWidget(row),
+
+                              trailing: Icon(
+                                Icons.chevron_right,
+                                color: Colors.grey.shade500,
+                              ),
                             ),
                           ),
                         );

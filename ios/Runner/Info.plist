@@ -35,7 +35,29 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 
-	<!-- SOLO iPhone (esto elimina iPad como dispositivo destino) -->
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneClassName</key>
+					<string>UIWindowScene</string>
+					<key>UISceneDelegateClassName</key>
+					<string>FlutterSceneDelegate</string>
+					<key>UISceneConfigurationName</key>
+					<string>flutter</string>
+					<key>UISceneStoryboardFile</key>
+					<string>Main</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
+
+	<!-- Soporte universal: iPhone (1) y iPad (2) -->
 	<key>UIDeviceFamily</key>
 	<array>
 		<integer>1</integer>

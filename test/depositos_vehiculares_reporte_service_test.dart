@@ -68,6 +68,26 @@ void main() {
     expect(page.vehicles.single.releaseFolio, 'LIB-8');
   });
 
+  test('release ID alone does not establish a registered release', () {
+    final row = DepositoVehicularReporteRow.fromJson({
+      'liberacion_id': 8,
+      'fecha_egreso': null,
+      'folio_app': 'CL-2-7',
+      'conducta': 'INFRACCIÓN',
+      'unidad_nombre': 'VIALIDADES',
+      'conduce_infraccion': 'Sin licencia',
+      'conduce_articulo': 'ART. 1',
+      'conduce_fundamento': 'Fundamento de prueba',
+    });
+    expect(row.released, isFalse);
+    expect(row.folioApp, 'CL-2-7');
+    expect(row.conduct, 'INFRACCIÓN');
+    expect(row.unitName, 'VIALIDADES');
+    expect(row.infringement, 'Sin licencia');
+    expect(row.article, 'ART. 1');
+    expect(row.legalBasis, 'Fundamento de prueba');
+  });
+
   test('uses safe defaults for an empty response', () {
     final page = DepositosVehicularesReportePage.fromJson(const {});
 

@@ -81,4 +81,29 @@ void main() {
     );
     expect(xcodeProject, contains('TARGETED_DEVICE_FAMILY = "1,2";'));
   });
+
+  test('iOS adopta UIScene y registra plugins en el motor implícito', () {
+    final infoPlist = File('ios/Runner/Info.plist').readAsStringSync();
+    final appDelegate = File('ios/Runner/AppDelegate.swift').readAsStringSync();
+
+    expect(infoPlist, contains('<key>UIApplicationSceneManifest</key>'));
+    expect(infoPlist, contains('<key>UISceneConfigurations</key>'));
+    expect(infoPlist, contains('<string>FlutterSceneDelegate</string>'));
+    expect(infoPlist, contains('<string>Main</string>'));
+    expect(
+      appDelegate,
+      contains('FlutterAppDelegate, FlutterImplicitEngineDelegate'),
+    );
+    expect(appDelegate, contains('didInitializeImplicitFlutterEngine'));
+    expect(
+      appDelegate,
+      contains(
+        'GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)',
+      ),
+    );
+    expect(
+      appDelegate,
+      isNot(contains('GeneratedPluginRegistrant.register(with: self)')),
+    );
+  });
 }

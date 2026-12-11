@@ -129,21 +129,21 @@ class _GruaExpedienteScreenState extends State<GruaExpedienteScreen> {
   }
 
   Future<void> _pickMemory() async {
-    final result = await FilePicker.platform.pickFiles(
+    final file = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: const ['pdf', 'jpg', 'jpeg', 'png', 'webp'],
-      withData: true,
     );
-    final file = result?.files.single;
     if (file == null) return;
-    if (file.size > 20 * 1024 * 1024) {
+    final fileSize = file.lengthSync() ?? await file.length() ?? 0;
+    if (fileSize > 20 * 1024 * 1024) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('La memoria no puede exceder 20 MB.')),
       );
       return;
     }
-    setState(() => _memoria = XFile.fromData(file.bytes!, name: file.name));
+    final bytes = await file.readAsBytes();
+    setState(() => _memoria = XFile.fromData(bytes, name: file.name));
   }
 
   Future<void> _pickDate(String key) async {

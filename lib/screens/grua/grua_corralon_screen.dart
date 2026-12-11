@@ -1698,14 +1698,15 @@ class _GruaEntregaScreenState extends State<GruaEntregaScreen> {
   }
 
   Future<void> _pickDeliveryDocument(String field) async {
-    final result = await FilePicker.platform.pickFiles(
+    final selected = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: const ['pdf', 'jpg', 'jpeg', 'png', 'webp'],
-      withData: true,
     );
-    final selected = result?.files.single;
     if (selected == null || !mounted) return;
-    final file = XFile.fromData(selected.bytes!, name: selected.name);
+    final file = XFile.fromData(
+      await selected.readAsBytes(),
+      name: selected.name,
+    );
     setState(() {
       if (field == 'oficio') _oficioLiberacion = file;
       if (field == 'pago') _comprobantePago = file;

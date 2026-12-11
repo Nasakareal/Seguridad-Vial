@@ -35,6 +35,7 @@ import '../screens/notes/user_notes_screen.dart';
 import '../screens/settings/personal_incidencia_form_screen.dart';
 import '../screens/settings/personal_show_screen.dart';
 import '../screens/settings/settings_home_screen.dart';
+import '../screens/settings/depositos_vehiculares_reporte_screen.dart';
 import '../screens/settings/settings_personal_screen.dart';
 import '../screens/settings/settings_statistics_files_screen.dart';
 import '../screens/settings/archivo_siniestros/archivo_home_screen.dart';
@@ -262,6 +263,8 @@ final Map<String, WidgetBuilder> appRoutesMap = {
 
   AppRoutes.hechosBuscar: (context) => const HechosBusquedaScreen(),
 
+  AppRoutes.depositosVehiculares: (context) =>
+      const DepositosVehicularesReporteScreen(),
   AppRoutes.estadisticasGlobales: (context) {
     final args = ModalRoute.of(context)?.settings.arguments;
     final values = args is Map ? args : const <String, dynamic>{};

@@ -534,7 +534,7 @@ class _ReconstructorTransito2dScreenState
       savedPath = await FileSaver.instance.saveFile(
         name: baseName,
         bytes: bytes,
-        ext: 'json',
+        fileExtension: 'json',
         mimeType: MimeType.json,
       );
     } catch (_) {}
@@ -554,22 +554,12 @@ class _ReconstructorTransito2dScreenState
 
   Future<void> _importJson() async {
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final selected = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: const <String>['json'],
-        allowMultiple: false,
-        withData: true,
       );
-      if (result == null || result.files.isEmpty) return;
-      final selected = result.files.single;
-      final bytes =
-          selected.bytes ??
-          (selected.path == null
-              ? null
-              : await File(selected.path!).readAsBytes());
-      if (bytes == null) {
-        throw const FormatException('No se pudo leer el archivo.');
-      }
+      if (selected == null) return;
+      final bytes = await selected.readAsBytes();
       final decoded = jsonDecode(utf8.decode(bytes));
       if (decoded is! Map) {
         throw const FormatException(
@@ -621,7 +611,7 @@ class _ReconstructorTransito2dScreenState
         await FileSaver.instance.saveFile(
           name: baseName,
           bytes: bytes,
-          ext: 'png',
+          fileExtension: 'png',
           mimeType: MimeType.png,
         );
       } catch (_) {}
@@ -695,7 +685,7 @@ class _ReconstructorTransito2dScreenState
         await FileSaver.instance.saveFile(
           name: baseName,
           bytes: bytes,
-          ext: 'gif',
+          fileExtension: 'gif',
           mimeType: MimeType.gif,
         );
       } catch (_) {}

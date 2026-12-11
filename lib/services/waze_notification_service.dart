@@ -77,10 +77,10 @@ class WazeNotificationService {
     );
 
     await localNotifications.show(
-      _notificationId(message),
-      titulo,
-      cuerpo,
-      details,
+      id: _notificationId(message),
+      title: titulo,
+      body: cuerpo,
+      notificationDetails: details,
       payload: jsonEncode(message.data),
     );
     await _mostrarResumenGrupo();
@@ -96,10 +96,10 @@ class WazeNotificationService {
 
   static Future<void> _mostrarResumenGrupo() {
     return localNotifications.show(
-      groupSummaryId,
-      'Alertas de Waze',
-      'Choques y cierres reportados',
-      const NotificationDetails(
+      id: groupSummaryId,
+      title: 'Alertas de Waze',
+      body: 'Choques y cierres reportados',
+      notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(
           channelId,
           channelName,

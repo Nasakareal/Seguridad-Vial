@@ -571,6 +571,10 @@ class AppDrawer extends StatelessWidget {
                   final canSeeEstadisticasCarreteras =
                       canBypassEstadisticasPerm ||
                       perms.contains('ver estadisticas carreteras');
+                  final canSeeDepositosVehiculares = isSuperadmin ||
+                      perms.contains(permEstadisticasGlobales) ||
+                      (perms.contains('ver configuraciones') &&
+                          perms.contains(permEstadisticas));
                   final canSeeAseguramientos =
                       canSeeEstadisticasGlobales ||
                       canSeeEstadisticasActividades ||
@@ -709,7 +713,8 @@ class AppDrawer extends StatelessWidget {
                           ),
                         ),
 
-                      if (canSeeEstadisticasGlobales ||
+                      if (canSeeDepositosVehiculares ||
+                          canSeeEstadisticasGlobales ||
                           canSeeEstadisticasActividades ||
                           canSeeAseguramientos ||
                           canAccessFomentoPersonnelStatistics)
@@ -717,8 +722,15 @@ class AppDrawer extends StatelessWidget {
                           icon: Icons.insights,
                           label: 'Estadísticas',
                           subtitle: 'Siniestros, actividades e indicadores',
-                          children: canSeeAllUnitStatistics
-                              ? <Widget>[
+                          children: <Widget>[
+                            if (canSeeDepositosVehiculares)
+                              _DrawerSubItem(
+                                icon: Icons.warehouse_outlined,
+                                label: 'Depósitos vehiculares',
+                                subtitle: 'Ingresos, liberaciones y vista Excel',
+                                onTap: () => _nav(context, AppRoutes.depositosVehiculares),
+                              ),
+                            if (canSeeAllUnitStatistics) ...<Widget>[
                                   _DrawerGroup(
                                     icon: Icons.car_crash,
                                     label: 'Unidad Siniestros',
@@ -832,8 +844,7 @@ class AppDrawer extends StatelessWidget {
                                           canBypassEstadisticasPerm,
                                     ),
                                   ),
-                                ]
-                              : _statisticsForUnit(
+                                ] else ..._statisticsForUnit(
                                   context,
                                   unidadId: unidadId ?? 0,
                                   unidadNombre: switch (unidadId) {
@@ -867,6 +878,7 @@ class AppDrawer extends StatelessWidget {
                                   bypassActividadesPermission:
                                       canBypassEstadisticasPerm,
                                 ),
+                          ],
                         ),
 
                       const SizedBox(height: 12),

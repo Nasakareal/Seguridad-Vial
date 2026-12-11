@@ -75,6 +75,12 @@ class TrackingService {
       await FlutterForegroundTask.startService(
         notificationTitle: notificationTitle,
         notificationText: notificationText,
+        notificationButtons: const [
+          NotificationButton(
+            id: TrackingTaskHandler.panicButtonId,
+            text: 'PANICO',
+          ),
+        ],
         callback: startCallback,
       );
       await TrackingGuardNotificationService.show();
@@ -129,6 +135,12 @@ class TrackingService {
         await FlutterForegroundTask.startService(
           notificationTitle: notificationTitle,
           notificationText: notificationText,
+          notificationButtons: const [
+            NotificationButton(
+              id: TrackingTaskHandler.panicButtonId,
+              text: 'PANICO',
+            ),
+          ],
           callback: startCallback,
         );
         await TrackingGuardNotificationService.show();
@@ -163,6 +175,12 @@ class TrackingService {
         await FlutterForegroundTask.startService(
           notificationTitle: notificationTitle,
           notificationText: notificationText,
+          notificationButtons: const [
+            NotificationButton(
+              id: TrackingTaskHandler.panicButtonId,
+              text: 'PANICO',
+            ),
+          ],
           callback: startCallback,
         );
         await TrackingGuardNotificationService.show();

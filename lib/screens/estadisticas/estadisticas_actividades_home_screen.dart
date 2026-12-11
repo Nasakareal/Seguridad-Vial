@@ -293,7 +293,7 @@ class _EstadisticasActividadesHomeScreenState
           savedPath = await FileSaver.instance.saveFile(
             name: baseName,
             bytes: bytes,
-            ext: 'csv',
+            fileExtension: 'csv',
             mimeType: MimeType.csv,
           );
         } catch (_) {
@@ -887,7 +887,7 @@ class _EstadisticasActividadesHomeScreenState
         savedPath = await FileSaver.instance.saveFile(
           name: baseName,
           bytes: bytes,
-          ext: 'csv',
+          fileExtension: 'csv',
           mimeType: MimeType.csv,
         );
       } catch (_) {

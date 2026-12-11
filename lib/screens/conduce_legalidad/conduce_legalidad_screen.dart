@@ -1218,99 +1218,103 @@ class _OperativoCard extends StatelessWidget {
           ),
         ],
       ),
-      child: ListTile(
-        onTap: onTap,
-        contentPadding: const EdgeInsets.all(14),
-        leading: CircleAvatar(
-          backgroundColor: const Color(0xFF2563EB).withValues(alpha: 0.12),
-          foregroundColor: const Color(0xFF2563EB),
-          child: const Icon(Icons.fact_check_outlined),
-        ),
-        title: Text(
-          operativo.lugarConNumero.trim().isNotEmpty
-              ? operativo.lugarConNumero
-              : operativo.nombre,
-          style: const TextStyle(fontWeight: FontWeight.w900),
-        ),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 6),
-          child: Text(
-            [
-                  operativo.fecha,
-                  operativo.municipio,
-                  operativo.colonia,
-                  operativo.codigoPostal == null
-                      ? null
-                      : 'CP ${operativo.codigoPostal}',
-                  counts,
-                  displayState,
-                ]
-                .whereType<String>()
-                .where((value) => value.trim().isNotEmpty)
-                .join('  |  '),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(8),
+        child: ListTile(
+          onTap: onTap,
+          contentPadding: const EdgeInsets.all(14),
+          leading: CircleAvatar(
+            backgroundColor: const Color(0xFF2563EB).withValues(alpha: 0.12),
+            foregroundColor: const Color(0xFF2563EB),
+            child: const Icon(Icons.fact_check_outlined),
           ),
-        ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (deleting || sharing)
-              const SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            else ...[
-              if (canShareTotals)
-                IconButton(
-                  tooltip: 'Compartir totales',
-                  onPressed: onShareTotals,
-                  visualDensity: VisualDensity.compact,
-                  icon: const Icon(Icons.share_outlined),
-                ),
-              if (canExportUserTotals)
-                IconButton(
-                  tooltip: 'Exportar boletas por usuario',
-                  onPressed: onExportUserTotals,
-                  visualDensity: VisualDensity.compact,
-                  icon: const Icon(Icons.summarize_outlined),
-                ),
-              if (hasAdminActions)
-                PopupMenuButton<String>(
-                  tooltip: 'Opciones',
-                  onSelected: (value) {
-                    if (value == 'editar') {
-                      onEdit();
-                    } else if (value == 'eliminar') {
-                      onDelete();
-                    }
-                  },
-                  itemBuilder: (context) => [
-                    if (operativo.canEdit)
-                      const PopupMenuItem<String>(
-                        value: 'editar',
-                        child: ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: Icon(Icons.edit_outlined),
-                          title: Text('Editar'),
-                        ),
-                      ),
-                    if (operativo.canDelete)
-                      const PopupMenuItem<String>(
-                        value: 'eliminar',
-                        child: ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: Icon(
-                            Icons.delete_outline,
-                            color: Color(0xFFB91C1C),
+          title: Text(
+            operativo.lugarConNumero.trim().isNotEmpty
+                ? operativo.lugarConNumero
+                : operativo.nombre,
+            style: const TextStyle(fontWeight: FontWeight.w900),
+          ),
+          subtitle: Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              [
+                    operativo.fecha,
+                    operativo.municipio,
+                    operativo.colonia,
+                    operativo.codigoPostal == null
+                        ? null
+                        : 'CP ${operativo.codigoPostal}',
+                    counts,
+                    displayState,
+                  ]
+                  .whereType<String>()
+                  .where((value) => value.trim().isNotEmpty)
+                  .join('  |  '),
+            ),
+          ),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (deleting || sharing)
+                const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              else ...[
+                if (canShareTotals)
+                  IconButton(
+                    tooltip: 'Compartir totales',
+                    onPressed: onShareTotals,
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(Icons.share_outlined),
+                  ),
+                if (canExportUserTotals)
+                  IconButton(
+                    tooltip: 'Exportar boletas por usuario',
+                    onPressed: onExportUserTotals,
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(Icons.summarize_outlined),
+                  ),
+                if (hasAdminActions)
+                  PopupMenuButton<String>(
+                    tooltip: 'Opciones',
+                    onSelected: (value) {
+                      if (value == 'editar') {
+                        onEdit();
+                      } else if (value == 'eliminar') {
+                        onDelete();
+                      }
+                    },
+                    itemBuilder: (context) => [
+                      if (operativo.canEdit)
+                        const PopupMenuItem<String>(
+                          value: 'editar',
+                          child: ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: Icon(Icons.edit_outlined),
+                            title: Text('Editar'),
                           ),
-                          title: Text('Eliminar operativo'),
                         ),
-                      ),
-                  ],
-                ),
+                      if (operativo.canDelete)
+                        const PopupMenuItem<String>(
+                          value: 'eliminar',
+                          child: ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: Icon(
+                              Icons.delete_outline,
+                              color: Color(0xFFB91C1C),
+                            ),
+                            title: Text('Eliminar operativo'),
+                          ),
+                        ),
+                    ],
+                  ),
+              ],
+              const Icon(Icons.chevron_right),
             ],
-            const Icon(Icons.chevron_right),
-          ],
+          ),
         ),
       ),
     );

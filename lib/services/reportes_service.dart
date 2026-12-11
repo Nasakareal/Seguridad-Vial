@@ -17,7 +17,7 @@ class ReporteHechoService {
     await FileSaver.instance.saveFile(
       name: fileNameBase,
       bytes: bytes,
-      ext: ext,
+      fileExtension: ext,
       mimeType: mime,
     );
 
@@ -42,7 +42,7 @@ class ReporteHechoService {
     await FileSaver.instance.saveFile(
       name: fileNameBase,
       bytes: bytes,
-      ext: 'docx',
+      fileExtension: 'docx',
       mimeType: MimeType.microsoftWord,
     );
 

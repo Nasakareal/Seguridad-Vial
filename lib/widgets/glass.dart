@@ -86,7 +86,7 @@ class LiquidGlassSurface extends StatelessWidget {
           color: const Color(0xFFB8C9E5).withValues(alpha: .58),
         ),
       ),
-      child: child,
+      child: Material(type: MaterialType.transparency, child: child),
     );
 
     return DecoratedBox(

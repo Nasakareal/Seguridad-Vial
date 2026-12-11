@@ -394,10 +394,10 @@ class ComunicacionNotificationService {
     final id = evento.comunicacionId ?? _notificationId(message.messageId);
 
     await localNotifications.show(
-      id,
-      titulo,
-      cuerpo,
-      details,
+      id: id,
+      title: titulo,
+      body: cuerpo,
+      notificationDetails: details,
       payload: evento.toPayload(),
     );
     await _mostrarResumenGrupo();
@@ -467,10 +467,10 @@ class ComunicacionNotificationService {
     final id =
         evento.comunicacionId ?? _notificationIdEstatico(message.messageId);
     await localNotifications.show(
-      id,
-      titulo,
-      cuerpo,
-      NotificationDetails(android: details),
+      id: id,
+      title: titulo,
+      body: cuerpo,
+      notificationDetails: NotificationDetails(android: details),
       payload: evento.toPayload(),
     );
     await _mostrarResumenGrupo();
@@ -478,10 +478,10 @@ class ComunicacionNotificationService {
 
   static Future<void> _mostrarResumenGrupo() {
     return localNotifications.show(
-      groupSummaryId,
-      'Mensajes, anuncios y órdenes',
-      'Comunicaciones prioritarias',
-      const NotificationDetails(
+      id: groupSummaryId,
+      title: 'Mensajes, anuncios y órdenes',
+      body: 'Comunicaciones prioritarias',
+      notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(
           channelId,
           channelName,

@@ -60,12 +60,11 @@ class _ArchivoDigitalizacionScreenState
 
   Future<void> _upload() async {
     if (_busy) return;
-    final pick = await FilePicker.platform.pickFiles(
+    final file = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: const ['pdf', 'jpg', 'jpeg', 'png'],
     );
-    if (pick == null || pick.files.isEmpty || !mounted) return;
-    final file = pick.files.single;
+    if (file == null || !mounted) return;
     if (file.path == null) {
       archivoToast(
         context,
@@ -74,7 +73,8 @@ class _ArchivoDigitalizacionScreenState
       );
       return;
     }
-    if (file.size > 7 * 1024 * 1024) {
+    final fileSize = file.lengthSync() ?? await file.length() ?? 0;
+    if (fileSize > 7 * 1024 * 1024) {
       archivoToast(
         context,
         'El archivo supera el límite actual de 7 MiB.',

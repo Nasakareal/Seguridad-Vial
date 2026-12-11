@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:local_auth/error_codes.dart' as auth_error;
+import 'package:local_auth/local_auth.dart';
 import 'package:seguridad_vial_app/services/biometric_auth_service.dart';
 
 void main() {
   group('BiometricAuthService', () {
     test('bloquea dispositivos sin biometria disponible', () {
       final message = BiometricAuthService.messageForErrorCode(
-        auth_error.notAvailable,
+        LocalAuthExceptionCode.noBiometricHardware.name,
       );
 
       expect(message, contains('no tiene huella'));
@@ -15,7 +15,7 @@ void main() {
 
     test('bloquea dispositivos sin biometria registrada', () {
       final message = BiometricAuthService.messageForErrorCode(
-        auth_error.notEnrolled,
+        LocalAuthExceptionCode.noBiometricsEnrolled.name,
       );
 
       expect(message, contains('no tiene huella o rostro registrado'));

@@ -913,15 +913,11 @@ class _PuestaDisposicionCreateScreenState
 
   Future<void> _pickPdf() async {
     try {
-      final selected = await FilePicker.platform.pickFiles(
+      final picked = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: const ['pdf'],
-        allowMultiple: false,
-        withData: false,
       );
-      if (selected == null || selected.files.isEmpty) return;
-
-      final picked = selected.files.single;
+      if (picked == null) return;
       final path = picked.path;
       if (path == null || path.trim().isEmpty) {
         throw Exception('No se pudo leer el PDF seleccionado.');
@@ -1031,15 +1027,11 @@ class _PuestaDisposicionCreateScreenState
 
   Future<void> _pickUsoFuerzaPdf(_PersonaFields item) async {
     try {
-      final selected = await FilePicker.platform.pickFiles(
+      final picked = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: const ['pdf'],
-        allowMultiple: false,
-        withData: false,
       );
-      if (selected == null || selected.files.isEmpty) return;
-
-      final picked = selected.files.single;
+      if (picked == null) return;
       final path = picked.path;
       if (path == null || path.trim().isEmpty) {
         throw Exception('No se pudo leer el PDF seleccionado.');

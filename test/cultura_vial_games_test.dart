@@ -81,6 +81,9 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 120));
 
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -360));
+    await tester.pump(const Duration(milliseconds: 200));
+
     expect(find.text('Elige tu misión'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

@@ -1,16 +1,6 @@
 import org.gradle.api.tasks.Delete
 import org.gradle.api.file.Directory
 
-buildscript {
-    repositories {
-        google()
-        mavenCentral()
-    }
-    dependencies {
-        classpath("com.google.gms:google-services:4.4.2")
-    }
-}
-
 allprojects {
     repositories {
         google()

@@ -84,16 +84,14 @@ class _DictamenCreateScreenState extends State<DictamenCreateScreen> {
 
   Future<void> _pickPdf() async {
     try {
-      final picked = await FilePicker.platform.pickFiles(
+      final picked = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: const ['pdf'],
-        allowMultiple: false,
-        withData: false,
       );
 
-      if (picked == null || picked.files.isEmpty) return;
+      if (picked == null) return;
 
-      final path = picked.files.single.path;
+      final path = picked.path;
       if (path == null || path.trim().isEmpty) {
         throw Exception('No se pudo leer la ruta del PDF seleccionado.');
       }

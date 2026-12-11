@@ -37,7 +37,7 @@ class PdfDocumentService {
     await FileSaver.instance.saveFile(
       name: baseName,
       bytes: bytes,
-      ext: 'pdf',
+      fileExtension: 'pdf',
       mimeType: MimeType.pdf,
     );
 

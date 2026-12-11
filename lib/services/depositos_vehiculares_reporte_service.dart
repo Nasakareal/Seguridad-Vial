@@ -224,6 +224,12 @@ class DepositoVehicularReporteRow {
   final String deposit;
   final String origin;
   final String status;
+  final String folioApp;
+  final String conduct;
+  final String unitName;
+  final String infringement;
+  final String article;
+  final String legalBasis;
 
   const DepositoVehicularReporteRow({
     required this.vehicleId,
@@ -245,6 +251,12 @@ class DepositoVehicularReporteRow {
     required this.deposit,
     required this.origin,
     required this.status,
+    this.folioApp = '',
+    this.conduct = '',
+    this.unitName = '',
+    this.infringement = '',
+    this.article = '',
+    this.legalBasis = '',
   });
 
   factory DepositoVehicularReporteRow.fromJson(Map<String, dynamic> json) {
@@ -269,10 +281,16 @@ class DepositoVehicularReporteRow {
       deposit: text('corralon'),
       origin: text('origen'),
       status: text('estado'),
+      folioApp: text('folio_app'),
+      conduct: text('conducta'),
+      unitName: text('unidad_nombre'),
+      infringement: text('conduce_infraccion'),
+      article: text('conduce_articulo'),
+      legalBasis: text('conduce_fundamento'),
     );
   }
 
-  bool get released => releaseDate.isNotEmpty || releaseId != null;
+  bool get released => releaseDate.isNotEmpty;
   String get title =>
       [brand, line].where((value) => value.isNotEmpty).join(' · ');
 }

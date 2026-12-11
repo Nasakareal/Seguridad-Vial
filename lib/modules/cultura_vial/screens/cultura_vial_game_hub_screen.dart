@@ -471,7 +471,7 @@ class _CulturaVialGameHubScreenState extends State<CulturaVialGameHubScreen>
   }) => _BouncyCard(
     onTap: onTap,
     child: Container(
-      height: 210,
+      height: MediaQuery.sizeOf(context).width < 380 ? 230 : 210,
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(25),
@@ -541,20 +541,23 @@ class _CulturaVialGameHubScreenState extends State<CulturaVialGameHubScreen>
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    StarDisplay(stars: stars, size: 25),
+                    StarDisplay(
+                      stars: stars,
+                      size: MediaQuery.sizeOf(context).width < 380 ? 23 : 25,
+                    ),
                     const Spacer(),
                     if (best > 0)
                       Text(
                         'Récord $best',
                         style: const TextStyle(
-                          fontSize: 12,
+                          fontSize: 11,
                           fontWeight: FontWeight.w800,
                           color: Color(0xFF60758A),
                         ),
                       ),
                     const SizedBox(width: 5),
                     CircleAvatar(
-                      radius: 17,
+                      radius: MediaQuery.sizeOf(context).width < 380 ? 16 : 17,
                       backgroundColor: color,
                       child: const Icon(
                         Icons.play_arrow_rounded,

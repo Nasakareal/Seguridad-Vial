@@ -1,5 +1,3 @@
-import 'package:flutter/services.dart';
-import 'package:local_auth/error_codes.dart' as auth_error;
 import 'package:local_auth/local_auth.dart';
 
 class BiometricAuthResult {
@@ -21,19 +19,16 @@ class BiometricAuthService {
     try {
       final authenticated = await _auth.authenticate(
         localizedReason: localizedReason,
-        options: const AuthenticationOptions(
-          biometricOnly: true,
-          stickyAuth: true,
-          useErrorDialogs: false,
-        ),
+        biometricOnly: true,
+        persistAcrossBackgrounding: true,
       );
 
       if (authenticated) return const BiometricAuthResult.allowed();
       return const BiometricAuthResult.denied(
         'Verificación biométrica cancelada. No se puede continuar.',
       );
-    } on PlatformException catch (e) {
-      return BiometricAuthResult.denied(messageForErrorCode(e.code));
+    } on LocalAuthException catch (e) {
+      return BiometricAuthResult.denied(messageForErrorCode(e.code.name));
     } catch (_) {
       return const BiometricAuthResult.denied(
         'No se pudo iniciar la verificación biométrica en este dispositivo.',
@@ -43,17 +38,24 @@ class BiometricAuthService {
 
   static String messageForErrorCode(String code) {
     switch (code) {
-      case auth_error.notAvailable:
+      case 'notAvailable':
+      case 'noBiometricHardware':
+      case 'biometricHardwareTemporarilyUnavailable':
         return 'Este dispositivo no tiene huella o reconocimiento facial disponible. No se puede usar el módulo de puntos de licencia.';
-      case auth_error.notEnrolled:
+      case 'notEnrolled':
+      case 'noBiometricsEnrolled':
         return 'Este dispositivo no tiene huella o rostro registrado. Registra biometría en el dispositivo para usar puntos de licencia.';
-      case auth_error.passcodeNotSet:
+      case 'passcodeNotSet':
+      case 'noCredentialsSet':
         return 'El dispositivo no tiene bloqueo seguro configurado. Activa bloqueo y biometría para usar puntos de licencia.';
-      case auth_error.lockedOut:
+      case 'lockedOut':
+      case 'temporaryLockout':
         return 'La verificación biométrica está bloqueada temporalmente. Intenta de nuevo más tarde.';
-      case auth_error.permanentlyLockedOut:
+      case 'permanentlyLockedOut':
+      case 'biometricLockout':
         return 'La verificación biométrica quedó bloqueada. Desbloquéala desde la configuración del dispositivo.';
-      case auth_error.otherOperatingSystem:
+      case 'otherOperatingSystem':
+      case 'deviceError':
         return 'Este sistema no permite verificación biométrica compatible. No se puede usar puntos de licencia.';
       default:
         return 'No se pudo completar la verificación biométrica. No se puede continuar.';

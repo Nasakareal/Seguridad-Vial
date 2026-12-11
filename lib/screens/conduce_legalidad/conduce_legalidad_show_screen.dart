@@ -669,7 +669,7 @@ class _ConduceLegalidadShowScreenState extends State<ConduceLegalidadShowScreen>
         savedPath = await FileSaver.instance.saveFile(
           name: baseName,
           bytes: bytes,
-          ext: 'docx',
+          fileExtension: 'docx',
           mimeType: MimeType.microsoftWord,
         );
       } catch (_) {

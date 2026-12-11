@@ -8,7 +8,6 @@ import '../../widgets/account_drawer.dart';
 import '../login_screen.dart';
 import 'settings_statistics_files_screen.dart';
 import 'conduce_legalidad_reporte_screen.dart';
-import 'depositos_vehiculares_reporte_screen.dart';
 
 class SettingsHomeScreen extends StatefulWidget {
   const SettingsHomeScreen({super.key});
@@ -162,19 +161,6 @@ class _SettingsHomeScreenState extends State<SettingsHomeScreen> {
                     context,
                     MaterialPageRoute(
                       builder: (_) => const ConduceLegalidadReporteScreen(),
-                    ),
-                  ),
-                ),
-              if (access.canSeeConduceLegalidadReport)
-                _SettingsTile(
-                  icon: Icons.warehouse_outlined,
-                  title: 'Depósitos vehiculares',
-                  subtitle:
-                      'Consulta vehículos resguardados, liberaciones y descarga el Excel',
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const DepositosVehicularesReporteScreen(),
                     ),
                   ),
                 ),

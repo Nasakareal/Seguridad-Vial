@@ -89,6 +89,7 @@ class AppRoutes {
 
   static const String hechosBuscar = '/hechos/buscar';
 
+  static const String depositosVehiculares = '/estadisticas/depositos-vehiculares';
   static const String estadisticasGlobales = '/estadisticas-globales';
   static const String estadisticasGlobalesHechos =
       '/estadisticas-globales/hechos';

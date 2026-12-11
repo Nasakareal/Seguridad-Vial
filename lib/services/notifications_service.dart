@@ -24,7 +24,7 @@ class NotificationsService {
     const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
     const initSettings = InitializationSettings(android: androidInit);
 
-    await _plugin.initialize(initSettings);
+    await _plugin.initialize(settings: initSettings);
 
     await _plugin
         .resolvePlatformSpecificImplementation<

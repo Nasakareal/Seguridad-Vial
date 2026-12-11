@@ -31,15 +31,15 @@ class TrackingGuardNotificationService {
     final details = NotificationDetails(android: android);
 
     await localNotifications.show(
-      notificationId,
-      'Seguridad Vial activa',
-      'Guardia activa en segundo plano. No cierres esta protección.',
-      details,
+      id: notificationId,
+      title: 'Seguridad Vial activa',
+      body: 'Guardia activa en segundo plano. No cierres esta protección.',
+      notificationDetails: details,
     );
   }
 
   static Future<void> cancel() async {
     if (!Platform.isAndroid) return;
-    await localNotifications.cancel(notificationId);
+    await localNotifications.cancel(id: notificationId);
   }
 }

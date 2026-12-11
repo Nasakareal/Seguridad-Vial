@@ -26,21 +26,28 @@ class AntecedenteHighlightTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: Colors.amber.shade800, width: 2),
       ),
-      child: SwitchListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-        activeColor: accent,
-        activeTrackColor: Colors.amber.shade300,
-        secondary: Icon(icon, color: accent),
-        title: Text(
-          title,
-          style: TextStyle(color: accent, fontWeight: FontWeight.w900),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(14),
+        child: SwitchListTile(
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 2,
+          ),
+          activeColor: accent,
+          activeTrackColor: Colors.amber.shade300,
+          secondary: Icon(icon, color: accent),
+          title: Text(
+            title,
+            style: TextStyle(color: accent, fontWeight: FontWeight.w900),
+          ),
+          subtitle: Text(
+            subtitle,
+            style: TextStyle(color: accent, fontWeight: FontWeight.w700),
+          ),
+          value: value,
+          onChanged: onChanged,
         ),
-        subtitle: Text(
-          subtitle,
-          style: TextStyle(color: accent, fontWeight: FontWeight.w700),
-        ),
-        value: value,
-        onChanged: onChanged,
       ),
     );
   }

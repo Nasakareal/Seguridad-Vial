@@ -46,7 +46,7 @@ Future<void> initLocalNotifications() async {
   );
 
   await localNotifications.initialize(
-    initSettings,
+    settings: initSettings,
     onDidReceiveNotificationResponse: (NotificationResponse resp) {
       final data = safeDecodePayload(resp.payload);
       if (_esPayloadComunicacion(data)) {

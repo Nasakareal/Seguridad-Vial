@@ -15,7 +15,6 @@ import '../services/comunicacion_notification_service.dart';
 import '../services/push_service.dart';
 import '../services/offline_sync_service.dart';
 import '../services/tracking_service.dart';
-import '../services/tracking_task.dart';
 
 import 'local_notifications.dart';
 import 'lifecycle_observer.dart';
@@ -79,21 +78,13 @@ Future<bool> bootstrapApp({required void Function(String step) onStep}) async {
               'Envía la ubicación de la patrulla mientras el servicio esté activo',
           channelImportance: NotificationChannelImportance.LOW,
           priority: NotificationPriority.LOW,
-          isSticky: true,
-          buttons: const [
-            NotificationButton(
-              id: TrackingTaskHandler.panicButtonId,
-              text: 'PANICO',
-            ),
-          ],
         ),
         iosNotificationOptions: const IOSNotificationOptions(
           showNotification: true,
           playSound: false,
         ),
-        foregroundTaskOptions: const ForegroundTaskOptions(
-          interval: 10000,
-          isOnceEvent: false,
+        foregroundTaskOptions: ForegroundTaskOptions(
+          eventAction: ForegroundTaskEventAction.repeat(10000),
           autoRunOnBoot: true,
           allowWakeLock: true,
           allowWifiLock: true,
