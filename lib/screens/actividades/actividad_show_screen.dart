@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/routes.dart';
 import '../../models/actividad.dart';
@@ -279,7 +279,7 @@ class _ActividadShowScreenState extends State<ActividadShowScreen>
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: photos.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 10),
+        separatorBuilder: (_, _) => const SizedBox(width: 10),
         itemBuilder: (context, index) {
           final url = ActividadesService.toPublicUrl(photos[index]);
           return ClipRRect(
@@ -295,7 +295,7 @@ class _ActividadShowScreenState extends State<ActividadShowScreen>
                 child: SafeNetworkImage(
                   url,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
+                  errorBuilder: (_, _, _) => Container(
                     width: 260,
                     color: Colors.grey.shade200,
                     child: const Center(

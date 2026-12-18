@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/routes.dart';
 import '../../services/auth_service.dart';
@@ -352,7 +352,7 @@ class _PersonalShowScreenState extends State<PersonalShowScreen> {
             width: 60,
             height: 60,
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => fallback(),
+            errorBuilder: (_, _, _) => fallback(),
             loadingBuilder: (context, progress) => fallback(),
           ),
         ),

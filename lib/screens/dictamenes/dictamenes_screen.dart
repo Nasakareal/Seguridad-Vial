@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../services/dictamenes_service.dart';
 import '../../app/routes.dart';
@@ -294,7 +294,7 @@ class _DictamenesScreenState extends State<DictamenesScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: DropdownButtonFormField<int>(
-                  value: _anioSeleccionado,
+                  initialValue: _anioSeleccionado,
                   items: _anios.map((y) {
                     return DropdownMenuItem<int>(
                       value: y,

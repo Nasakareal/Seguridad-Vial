@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../services/cultura_vial_audio_service.dart';
 import '../services/cultura_vial_progress_service.dart';
@@ -223,7 +223,7 @@ class _GameResultScreenState extends State<GameResultScreen>
           child: IgnorePointer(
             child: AnimatedBuilder(
               animation: _controller,
-              builder: (_, __) => CustomPaint(
+              builder: (_, _) => CustomPaint(
                 painter: ConfettiPainter(_controller.value, widget.stars),
               ),
             ),
@@ -402,7 +402,7 @@ class AudioSettingsSheet extends StatelessWidget {
     final audio = CulturaVialAudioService.instance;
     return AnimatedBuilder(
       animation: audio,
-      builder: (_, __) => SafeArea(
+      builder: (_, _) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(22, 6, 22, 24),
           child: Column(

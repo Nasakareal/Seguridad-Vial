@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../services/puestas_disposicion_service.dart';
@@ -1387,7 +1387,7 @@ class _PuestaDisposicionCreateScreenState
                       ],
                       const SizedBox(height: 12),
                       DropdownButtonFormField<String>(
-                        value: _tipoPuesta,
+                        initialValue: _tipoPuesta,
                         decoration: _decoration('Tipo de Puesta'),
                         items: const [
                           DropdownMenuItem(
@@ -1418,7 +1418,7 @@ class _PuestaDisposicionCreateScreenState
                       ),
                       const SizedBox(height: 12),
                       DropdownButtonFormField<String>(
-                        value: _motivoOpcion,
+                        initialValue: _motivoOpcion,
                         isExpanded: true,
                         decoration: _decoration('Motivo'),
                         items: [
@@ -1500,7 +1500,7 @@ class _PuestaDisposicionCreateScreenState
                     title: 'Área y expediente',
                     children: [
                       DropdownButtonFormField<int>(
-                        value: _unidadId,
+                        initialValue: _unidadId,
                         decoration: _decoration('Unidad / Área'),
                         items: [
                           for (final unidad in _unidades)
@@ -1593,7 +1593,7 @@ class _PuestaDisposicionCreateScreenState
                           child: ListView.separated(
                             scrollDirection: Axis.horizontal,
                             itemCount: _fotos.length,
-                            separatorBuilder: (_, __) =>
+                            separatorBuilder: (_, _) =>
                                 const SizedBox(width: 10),
                             itemBuilder: (context, index) {
                               return Stack(
@@ -1999,7 +1999,7 @@ class _Section extends StatelessWidget {
                   ),
                 ),
               ),
-              if (trailing != null) trailing!,
+              ?trailing,
             ],
           ),
           const SizedBox(height: 12),

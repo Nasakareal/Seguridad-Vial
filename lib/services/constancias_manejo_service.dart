@@ -691,7 +691,7 @@ class ConstanciasManejoService {
             if (nombreSolicitante != null)
               'nombre_solicitante': nombreSolicitante.trim(),
             if (sexo != null) 'sexo': sexo.trim(),
-            if (edad != null) 'edad': edad,
+            'edad': ?edad,
             if (curp != null) 'curp': curp.trim(),
             if (telefono != null) 'telefono': telefono.trim(),
             if (tipoLicencia != null) 'tipo_licencia': tipoLicencia.trim(),

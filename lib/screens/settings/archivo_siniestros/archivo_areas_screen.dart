@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../models/archivo_siniestros/archivo_models.dart';
 import '../../../services/archivo_siniestros_service.dart';
 import 'widgets/archivo_ui.dart';
@@ -49,7 +49,7 @@ class _ArchivoAreasScreenState extends State<ArchivoAreasScreen> {
             TextFormField(controller: nombre, decoration: archivoInput('Nombre'),
               validator: (v) => (v ?? '').trim().isEmpty ? 'Obligatorio' : null),
             const SizedBox(height: 10),
-            DropdownButtonFormField<String>(value: tipo, decoration: archivoInput('Tipo'),
+            DropdownButtonFormField<String>(initialValue: tipo, decoration: archivoInput('Tipo'),
               items: const [
                 DropdownMenuItem(value: 'sala', child: Text('Sala')),
                 DropdownMenuItem(value: 'mesa', child: Text('Mesa')),

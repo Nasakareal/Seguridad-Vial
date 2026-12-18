@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../app/routes.dart';
 import '../services/offline_sync_service.dart';
@@ -13,7 +13,7 @@ class OfflineSyncStatusCard extends StatelessWidget {
       builder: (context, pending, _) {
         return ValueListenableBuilder<int>(
           valueListenable: OfflineSyncService.failedCount,
-          builder: (context, failed, __) {
+          builder: (context, failed, _) {
             if (pending <= 0 && failed <= 0) {
               return const SizedBox.shrink();
             }

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -180,8 +180,10 @@ class _ConstanciasManejoScreenState extends State<ConstanciasManejoScreen> {
   Future<void> _shareDailySummary() async {
     try {
       final resumen = await ConstanciasManejoService.resumenDiario();
-      await Share.share(
-        resumen.textoParaCompartir(nombreUsuario: resumen.informadoPor),
+      await SharePlus.instance.share(
+        ShareParams(
+          text: resumen.textoParaCompartir(nombreUsuario: resumen.informadoPor),
+        ),
       );
     } catch (e) {
       _showSnack(ConstanciasManejoService.cleanExceptionMessage(e));
@@ -305,7 +307,7 @@ class _ConstanciasManejoScreenState extends State<ConstanciasManejoScreen> {
                               physics: const AlwaysScrollableScrollPhysics(),
                               padding: const EdgeInsets.fromLTRB(14, 8, 14, 96),
                               itemCount: _items.length + (_loadingMore ? 1 : 0),
-                              separatorBuilder: (_, __) =>
+                              separatorBuilder: (_, _) =>
                                   const SizedBox(height: 10),
                               itemBuilder: (context, index) {
                                 if (index >= _items.length) {
@@ -391,7 +393,7 @@ class _PrintableExamsDialogState extends State<_PrintableExamsDialog> {
 
             return ListView.separated(
               itemCount: exams.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 8),
+              separatorBuilder: (_, _) => const SizedBox(height: 8),
               itemBuilder: (context, index) {
                 final exam = exams[index];
                 return Card(
@@ -703,7 +705,7 @@ class _CreateExamDialogState extends State<_CreateExamDialog> {
                       )
                     else
                       DropdownButtonFormField<int>(
-                        value: _moduloId,
+                        initialValue: _moduloId,
                         decoration: const InputDecoration(
                           labelText: 'Modulo evaluador',
                           border: OutlineInputBorder(),
@@ -736,7 +738,7 @@ class _CreateExamDialogState extends State<_CreateExamDialog> {
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
-                      value: _sexo,
+                      initialValue: _sexo,
                       decoration: const InputDecoration(
                         labelText: 'Sexo',
                         prefixIcon: Icon(Icons.wc),
@@ -797,7 +799,7 @@ class _CreateExamDialogState extends State<_CreateExamDialog> {
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
-                      value: _tipoLicencia,
+                      initialValue: _tipoLicencia,
                       decoration: const InputDecoration(
                         labelText: 'Tipo de licencia',
                         prefixIcon: Icon(Icons.badge),
@@ -962,7 +964,7 @@ class _CreateBatchDialogState extends State<_CreateBatchDialog> {
                     )
                   else
                     DropdownButtonFormField<int>(
-                      value: _moduloId,
+                      initialValue: _moduloId,
                       decoration: const InputDecoration(
                         labelText: 'Modulo',
                         border: OutlineInputBorder(),

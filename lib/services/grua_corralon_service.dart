@@ -132,12 +132,17 @@ class GruaCorralonService {
       '${directory.path}${Platform.pathSeparator}servicios_corralon_$timestamp.$normalized',
     );
     await file.writeAsBytes(response.bodyBytes, flush: true);
-    await Share.shareXFiles([
-      XFile(
-        file.path,
-        mimeType: normalized == 'pdf' ? 'application/pdf' : 'text/csv',
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [
+          XFile(
+            file.path,
+            mimeType: normalized == 'pdf' ? 'application/pdf' : 'text/csv',
+          ),
+        ],
+        text: 'Reporte de servicios de corralón',
       ),
-    ], text: 'Reporte de servicios de corralón');
+    );
   }
 
   static Future<Map<String, dynamic>> updateService({
@@ -238,9 +243,12 @@ class GruaCorralonService {
       '${directory.path}${Platform.pathSeparator}memoria_servicio_$vehiculoId.pdf',
     );
     await file.writeAsBytes(response.bodyBytes, flush: true);
-    await Share.shareXFiles([
-      XFile(file.path, mimeType: 'application/pdf'),
-    ], text: 'Memoria descriptiva del servicio de grúa');
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(file.path, mimeType: 'application/pdf')],
+        text: 'Memoria descriptiva del servicio de grúa',
+      ),
+    );
   }
 
   static Future<void> shareUploadedMemory({required int vehiculoId}) async {
@@ -256,9 +264,12 @@ class GruaCorralonService {
       '${directory.path}${Platform.pathSeparator}memoria_sierse_$vehiculoId.pdf',
     );
     await file.writeAsBytes(response.bodyBytes, flush: true);
-    await Share.shareXFiles([
-      XFile(file.path),
-    ], text: 'Memoria descriptiva SIERSE');
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(file.path)],
+        text: 'Memoria descriptiva SIERSE',
+      ),
+    );
   }
 
   static Future<void> entregar({

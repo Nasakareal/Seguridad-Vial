@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../models/dictamen_item.dart';
 import '../../../models/hecho_form_data.dart';
 import '../../../services/dictamenes_form_service.dart';
@@ -87,7 +87,7 @@ class _DictamenSelectorState extends State<DictamenSelector> {
                   labelText: 'Dictamen *',
                   border: OutlineInputBorder(),
                 ),
-                value: widget.data.dictamenId,
+                initialValue: widget.data.dictamenId,
                 items: _items
                     .map(
                       (d) => DropdownMenuItem<int>(

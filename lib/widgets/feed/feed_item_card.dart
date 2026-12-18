@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../models/feed_item.dart';
 import '../../services/guardianes_camino_dispositivos_service.dart';
 import '../safe_network_image.dart';
@@ -191,7 +191,7 @@ class FeedItemCard extends StatelessWidget {
                     width: 60,
                     height: 60,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => _noImage(),
+                    errorBuilder: (_, _, _) => _noImage(),
                   ),
                 )
               else

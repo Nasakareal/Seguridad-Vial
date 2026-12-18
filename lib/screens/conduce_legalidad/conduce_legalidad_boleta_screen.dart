@@ -1,6 +1,9 @@
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:share_plus/share_plus.dart';
 
 import '../../constants/vehicle_release_notice.dart';
 
@@ -58,6 +61,8 @@ String _ticketAdscripcionAgente(
 
 enum _PrintableDocument { boleta, inventario }
 
+enum _BoletaMenuAction { bluetoothTest, refresh }
+
 class ConduceLegalidadBoletaScreen extends StatefulWidget {
   final ConduceLegalidadOperativo? initialOperativo;
   final ConduceLegalidadCaptura? initialCaptura;
@@ -89,6 +94,7 @@ class _ConduceLegalidadBoletaScreenState
   ConduceLegalidadCaptura? _captura;
   bool _usingPreview = false;
   bool _printing = false;
+  bool _downloadingPdf = false;
   _PrintableDocument _document = _PrintableDocument.boleta;
 
   @override
@@ -203,6 +209,60 @@ class _ConduceLegalidadBoletaScreenState
       if (mounted) _showSnackBar('No se pudo imprimir la boleta: $e');
     } finally {
       if (mounted) setState(() => _printing = false);
+    }
+  }
+
+  Future<void> _downloadPdf() async {
+    final operativo = _operativo;
+    final captura = _captura;
+    if (_downloadingPdf || operativo == null || captura == null) return;
+
+    setState(() => _downloadingPdf = true);
+    try {
+      final isInventory = _document == _PrintableDocument.inventario;
+      final bytes = await buildConduceLegalidadTicketPdf(
+        operativo: operativo,
+        captura: captura,
+        inventory: isInventory,
+      );
+      final folio = captura.folioPara(
+        operativoId: operativo.id,
+        prefijo: operativo.ticketFolioPrefix,
+      );
+      final safeFolio = folio.replaceAll(RegExp(r'[^A-Za-z0-9_-]+'), '_');
+      final fileName = isInventory
+          ? 'inventario_$safeFolio.pdf'
+          : 'boleta_$safeFolio.pdf';
+      if (!mounted) return;
+
+      final shareBox = context.findRenderObject() as RenderBox?;
+      final shareOrigin = shareBox != null && shareBox.hasSize
+          ? shareBox.localToGlobal(Offset.zero) & shareBox.size
+          : Rect.fromLTWH(
+              MediaQuery.sizeOf(context).width / 2,
+              MediaQuery.sizeOf(context).height / 2,
+              1,
+              1,
+            );
+
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [
+            XFile.fromData(bytes, mimeType: 'application/pdf', name: fileName),
+          ],
+          subject: isInventory
+              ? 'Inventario $folio'
+              : 'Boleta de notificación $folio',
+          text: isInventory
+              ? 'Inventario de vehículo remitido $folio'
+              : 'Boleta de notificación $folio',
+          sharePositionOrigin: shareOrigin,
+        ),
+      );
+    } catch (e) {
+      if (mounted) _showSnackBar('No se pudo compartir el PDF: $e');
+    } finally {
+      if (mounted) setState(() => _downloadingPdf = false);
     }
   }
 
@@ -416,14 +476,46 @@ class _ConduceLegalidadBoletaScreenState
                 : const Icon(Icons.print_outlined),
           ),
           IconButton(
-            tooltip: 'Prueba Bluetooth',
-            onPressed: _printing ? null : _printTest,
-            icon: const Icon(Icons.receipt_long_outlined),
+            tooltip: _document == _PrintableDocument.inventario
+                ? 'Compartir inventario en PDF'
+                : 'Compartir boleta en PDF',
+            onPressed: _loading || _downloadingPdf ? null : _downloadPdf,
+            icon: _downloadingPdf
+                ? const SizedBox.square(
+                    dimension: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.picture_as_pdf_outlined),
           ),
-          IconButton(
-            tooltip: 'Actualizar',
-            onPressed: _loading ? null : _load,
-            icon: const Icon(Icons.refresh),
+          PopupMenuButton<_BoletaMenuAction>(
+            tooltip: 'Más opciones',
+            enabled: !_printing,
+            onSelected: (action) {
+              switch (action) {
+                case _BoletaMenuAction.bluetoothTest:
+                  _printTest();
+                case _BoletaMenuAction.refresh:
+                  _load();
+              }
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(
+                value: _BoletaMenuAction.bluetoothTest,
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.receipt_long_outlined),
+                  title: Text('Prueba Bluetooth'),
+                ),
+              ),
+              PopupMenuItem(
+                value: _BoletaMenuAction.refresh,
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.refresh),
+                  title: Text('Actualizar'),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -1283,6 +1375,51 @@ String buildConduceLegalidadInventoryTicketText({
   return writer.toString();
 }
 
+Future<Uint8List> buildConduceLegalidadTicketPdf({
+  required ConduceLegalidadOperativo operativo,
+  required ConduceLegalidadCaptura captura,
+  bool inventory = false,
+}) async {
+  final text = inventory
+      ? buildConduceLegalidadInventoryTicketText(
+          operativo: operativo,
+          captura: captura,
+          width: 72,
+        )
+      : buildConduceLegalidadTicketText(
+          operativo: operativo,
+          captura: captura,
+          width: 72,
+        );
+  final document = pw.Document(
+    title: inventory ? 'Inventario del vehículo' : 'Boleta de infracción',
+    author: 'Secretaría de Seguridad Pública de Michoacán',
+    subject: captura.folioPara(
+      operativoId: operativo.id,
+      prefijo: operativo.ticketFolioPrefix,
+    ),
+  );
+
+  document.addPage(
+    pw.MultiPage(
+      pageFormat: PdfPageFormat.a4,
+      margin: const pw.EdgeInsets.symmetric(horizontal: 32, vertical: 30),
+      build: (_) => text.split('\n').map((line) {
+        return pw.Text(
+          line.isEmpty ? ' ' : line,
+          style: pw.TextStyle(
+            font: pw.Font.courier(),
+            fontSize: 7.6,
+            lineSpacing: 1.5,
+          ),
+        );
+      }).toList(),
+    ),
+  );
+
+  return document.save();
+}
+
 Uint8List _buildEscPosInventory(
   ConduceLegalidadOperativo operativo,
   ConduceLegalidadCaptura captura,
@@ -1985,7 +2122,7 @@ class ConduceLegalidadBoletaLegalText {
       final fallback = referencias.isEmpty
           ? _sanitizedFallback(entry.fallbackLegal)
           : null;
-      final lines = <String>[...referencias, if (fallback != null) fallback];
+      final lines = <String>[...referencias, ?fallback];
       if (lines.isNotEmpty) {
         blocks.add(_entryBlock(entry.label, lines));
       }

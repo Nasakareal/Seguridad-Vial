@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:seguridad_vial_app/app/routes.dart';
 
@@ -330,7 +330,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             _permsCtrl.canShareLocationTracking.value;
         return ValueListenableBuilder<bool>(
           valueListenable: _trackingCtrl.trackingOn,
-          builder: (context, trackingOn, __) {
+          builder: (context, trackingOn, _) {
             return Scaffold(
               backgroundColor: const Color(0xFFF6F7FB),
               appBar: AppBar(
@@ -470,7 +470,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                                 >(
                                                   valueListenable:
                                                       _feedCtrl.selectedDate,
-                                                  builder: (_, d, __) {
+                                                  builder: (_, d, _) {
                                                     return Text(
                                                       _fmtDate(d),
                                                       style: const TextStyle(
@@ -501,7 +501,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                     >(
                                       valueListenable:
                                           _feedCtrl.unidadesDisponibles,
-                                      builder: (context, unidades, __) {
+                                      builder: (context, unidades, _) {
                                         if (unidades.isEmpty) {
                                           return const SizedBox.shrink();
                                         }
@@ -509,7 +509,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                         return ValueListenableBuilder<int?>(
                                           valueListenable:
                                               _feedCtrl.selectedUnidadId,
-                                          builder: (context, selectedId, ___) {
+                                          builder: (context, selectedId, _) {
                                             return Padding(
                                               padding: const EdgeInsets.only(
                                                 top: 10,
@@ -546,7 +546,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                     >(
                                       valueListenable:
                                           _feedCtrl.delegacionesDisponibles,
-                                      builder: (context, delegaciones, __) {
+                                      builder: (context, delegaciones, _) {
                                         if (delegaciones.isEmpty) {
                                           return const SizedBox.shrink();
                                         }
@@ -554,7 +554,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                         return ValueListenableBuilder<int?>(
                                           valueListenable:
                                               _feedCtrl.selectedDelegacionId,
-                                          builder: (context, selectedId, ___) {
+                                          builder: (context, selectedId, _) {
                                             return Padding(
                                               padding: const EdgeInsets.only(
                                                 top: 10,
@@ -593,18 +593,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             builder: (context, loadingFeed, _) {
                               return ValueListenableBuilder<bool>(
                                 valueListenable: _feedCtrl.loadingMore,
-                                builder: (context, loadingMore, __) {
+                                builder: (context, loadingMore, _) {
                                   return ValueListenableBuilder<bool>(
                                     valueListenable: _feedCtrl.hasMore,
-                                    builder: (context, hasMore, ___) {
+                                    builder: (context, hasMore, _) {
                                       return ValueListenableBuilder<String?>(
                                         valueListenable: _feedCtrl.error,
-                                        builder: (context, feedError, ____) {
+                                        builder: (context, feedError, _) {
                                           return ValueListenableBuilder<
                                             List<FeedItem>
                                           >(
                                             valueListenable: _feedCtrl.feed,
-                                            builder: (context, feed, _____) {
+                                            builder: (context, feed, _) {
                                               return FeedSliver(
                                                 loadingFeed: loadingFeed,
                                                 loadingMore: loadingMore,

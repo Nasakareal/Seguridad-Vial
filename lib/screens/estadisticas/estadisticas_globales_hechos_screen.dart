@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../services/auth_service.dart';
 import '../../services/estadisticas_globales_service.dart';
@@ -288,7 +288,7 @@ class _EstadisticasGlobalesHechosScreenState
               const SizedBox(width: 12),
               Expanded(
                 child: DropdownButtonFormField<int>(
-                  value: seen.contains(selected) ? selected : 0,
+                  initialValue: seen.contains(selected) ? selected : 0,
                   items: items,
                   onChanged: !enabled
                       ? null
@@ -330,7 +330,7 @@ class _EstadisticasGlobalesHechosScreenState
         : 0;
 
     return DropdownButtonFormField<int>(
-      value: value,
+      initialValue: value,
       items: const [
         DropdownMenuItem(value: 0, child: Text('(Todas)')),
         DropdownMenuItem(value: 1, child: Text('Siniestros')),
@@ -368,7 +368,7 @@ class _EstadisticasGlobalesHechosScreenState
         : '';
 
     return DropdownButtonFormField<String>(
-      value: value,
+      initialValue: value,
       items: const [
         DropdownMenuItem(value: '', child: Text('Fallecidos: todos')),
         DropdownMenuItem(value: '1', child: Text('Solo con fallecidos')),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/routes.dart';
 import '../../models/actividad.dart';
@@ -669,7 +669,7 @@ class _ActividadesScreenState extends State<ActividadesScreen>
         const SizedBox(height: 10),
         if (_unidades.length > 1) ...[
           DropdownButtonFormField<int>(
-            value: safeUnidadId,
+            initialValue: safeUnidadId,
             isExpanded: true,
             items: [
               const DropdownMenuItem<int>(
@@ -704,7 +704,7 @@ class _ActividadesScreenState extends State<ActividadesScreen>
         ],
         if (_delegaciones.length > 1) ...[
           DropdownButtonFormField<int>(
-            value: safeDelegacionId,
+            initialValue: safeDelegacionId,
             isExpanded: true,
             items: [
               const DropdownMenuItem<int>(
@@ -744,7 +744,7 @@ class _ActividadesScreenState extends State<ActividadesScreen>
           children: [
             Expanded(
               child: DropdownButtonFormField<int>(
-                value: _categoriaId,
+                initialValue: _categoriaId,
                 isExpanded: true,
                 items: [
                   const DropdownMenuItem<int>(
@@ -787,7 +787,7 @@ class _ActividadesScreenState extends State<ActividadesScreen>
             const SizedBox(width: 10),
             Expanded(
               child: DropdownButtonFormField<int>(
-                value: _subcategoriaId,
+                initialValue: _subcategoriaId,
                 isExpanded: true,
                 items: [
                   const DropdownMenuItem<int>(
@@ -854,7 +854,7 @@ class _ActividadesScreenState extends State<ActividadesScreen>
         width: 58,
         height: 58,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => Container(
+        errorBuilder: (_, _, _) => Container(
           width: 58,
           height: 58,
           color: Colors.grey.shade200,

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../models/modulo_examen_diario.dart';
@@ -146,9 +146,11 @@ class _ModuloExamenesDiariosScreenState
 
   Future<void> _share(ModuloExamenDiario registro) async {
     final nombre = await AuthService.getUserName();
-    await Share.share(
-      registro.textoParaCompartir(nombreUsuario: nombre),
-      subject: 'Resultados de examenes - ${registro.moduloNombre}',
+    await SharePlus.instance.share(
+      ShareParams(
+        text: registro.textoParaCompartir(nombreUsuario: nombre),
+        subject: 'Resultados de examenes - ${registro.moduloNombre}',
+      ),
     );
   }
 
@@ -256,7 +258,7 @@ class _ModuloExamenesDiariosScreenState
                                   onShare: () => _share(item),
                                 );
                               },
-                              separatorBuilder: (_, __) =>
+                              separatorBuilder: (_, _) =>
                                   const SizedBox(height: 10),
                               itemCount: _items.length + (_loadingMore ? 1 : 0),
                             ),

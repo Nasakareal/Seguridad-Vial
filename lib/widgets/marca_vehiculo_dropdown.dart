@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/vehiculos/marcas_vehiculo.dart';
 
@@ -37,7 +37,7 @@ class MarcaVehiculoDropdown extends StatelessWidget {
 
     return DropdownButtonFormField<String>(
       isExpanded: true,
-      value: value,
+      initialValue: value,
       decoration: decoration,
       items: [
         DropdownMenuItem<String>(

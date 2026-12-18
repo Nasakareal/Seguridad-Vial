@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../models/archivo_siniestros/archivo_models.dart';
 import '../../../services/archivo_siniestros_service.dart';
 import 'archivo_libro_form_screen.dart';
@@ -67,7 +67,7 @@ class _ArchivoLibrosScreenState extends State<ArchivoLibrosScreen> {
                 onSubmitted: (_) => _load(1), decoration: archivoInput('Año (opcional)'))),
               const SizedBox(width: 8),
               Expanded(child: DropdownButtonFormField<String?>(
-                value: _estado,
+                initialValue: _estado,
                 isExpanded: true,
                 decoration: archivoInput('Estado físico'),
                 items: const [

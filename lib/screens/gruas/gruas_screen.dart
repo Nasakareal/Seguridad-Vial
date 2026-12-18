@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'package:fl_chart/fl_chart.dart';
 
@@ -987,7 +987,7 @@ class _GruasScreenState extends State<GruasScreen> {
           if (_unidadFiltroId == 2) ...[
             const SizedBox(height: 12),
             DropdownButtonFormField<int?>(
-              value: delegacionValue,
+              initialValue: delegacionValue,
               isExpanded: true,
               decoration: InputDecoration(
                 labelText: 'Delegación',
@@ -1019,7 +1019,7 @@ class _GruasScreenState extends State<GruasScreen> {
             if (_delegacionFiltroId == _soloDelegacionesConServiciosId) ...[
               const SizedBox(height: 10),
               DropdownButtonFormField<int?>(
-                value: delegacionUsoValue,
+                initialValue: delegacionUsoValue,
                 isExpanded: true,
                 decoration: InputDecoration(
                   labelText: 'Delegación que usó grúa',
@@ -1052,7 +1052,7 @@ class _GruasScreenState extends State<GruasScreen> {
             ],
             const SizedBox(height: 10),
             DropdownButtonFormField<int?>(
-              value: gruaValue,
+              initialValue: gruaValue,
               isExpanded: true,
               decoration: InputDecoration(
                 labelText: 'Grúa',

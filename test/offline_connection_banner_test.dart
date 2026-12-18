@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seguridad_vial_app/services/network_status_service.dart';
 import 'package:seguridad_vial_app/widgets/offline_connection_banner.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../models/conduce_legalidad.dart';
 import '../../widgets/photo_viewer.dart';
@@ -364,7 +364,7 @@ class _FotosSection extends StatelessWidget {
                   SafeNetworkImage(
                     previewUrl,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) =>
+                    errorBuilder: (_, _, _) =>
                         const Center(child: Icon(Icons.broken_image_outlined)),
                   ),
                   Positioned(

@@ -77,7 +77,7 @@ class HechoShareService {
   static Future<void> _compartirSoloImagenes(List<XFile> archivos) async {
     if (archivos.isEmpty) return;
 
-    await Share.shareXFiles(archivos);
+    await SharePlus.instance.share(ShareParams(files: archivos));
   }
 
   static String _toAbsoluteUrl(String pathOrUrl) {

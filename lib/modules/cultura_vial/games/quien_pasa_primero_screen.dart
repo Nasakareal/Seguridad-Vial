@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../services/cultura_vial_audio_service.dart';
 import '../widgets/game_ui.dart';
@@ -32,13 +32,21 @@ class _QuienPasaPrimeroScreenState extends State<QuienPasaPrimeroScreen>
   static const _puzzles = <_IntersectionPuzzle>[
     _IntersectionPuzzle(
       title: 'Giro y cruce peatonal',
-      context: 'Un automóvil se prepara para girar a la derecha. Una persona comienza a cruzar la calle a la que ingresará.',
-      rule: 'La persona que cruza tiene preferencia. El conductor espera hasta que el paso esté libre antes de girar.',
+      context:
+          'Un automóvil se prepara para girar a la derecha. Una persona comienza a cruzar la calle a la que ingresará.',
+      rule:
+          'La persona que cruza tiene preferencia. El conductor espera hasta que el paso esté libre antes de girar.',
       image: 'escena_1.png',
       users: [
         _RoadUser(
-          id: 'peaton', tag: 'A', label: 'Persona que cruza', detail: 'Ya inició el paso peatonal',
-          sprite: 'peaton.png', color: culturaGreen, width: 77, height: 109,
+          id: 'peaton',
+          tag: 'A',
+          label: 'Persona que cruza',
+          detail: 'Ya inició el paso peatonal',
+          sprite: 'peaton.png',
+          color: culturaGreen,
+          width: 77,
+          height: 109,
           path: [
             _Waypoint(730, 311, math.pi),
             _Waypoint(730, 397, math.pi),
@@ -47,8 +55,14 @@ class _QuienPasaPrimeroScreenState extends State<QuienPasaPrimeroScreen>
           ],
         ),
         _RoadUser(
-          id: 'auto', tag: 'B', label: 'Automóvil que gira', detail: 'Espera para incorporarse',
-          sprite: 'auto_azul.png', color: culturaBlue, width: 102, height: 150,
+          id: 'auto',
+          tag: 'B',
+          label: 'Automóvil que gira',
+          detail: 'Espera para incorporarse',
+          sprite: 'auto_azul.png',
+          color: culturaBlue,
+          width: 102,
+          height: 150,
           path: [
             _Waypoint(577, 801, 0),
             _Waypoint(577, 660, 0),
@@ -63,13 +77,21 @@ class _QuienPasaPrimeroScreenState extends State<QuienPasaPrimeroScreen>
     ),
     _IntersectionPuzzle(
       title: 'Preferencia en glorieta',
-      context: 'Una moto va adelante de una bicicleta dentro de la glorieta. Un auto espera para incorporarse desde el acceso sur.',
-      rule: 'El auto cede a quienes ya circulan en la glorieta. En este ejercicio, la moto pasa antes que la bicicleta porque va delante.',
+      context:
+          'Una moto va adelante de una bicicleta dentro de la glorieta. Un auto espera para incorporarse desde el acceso sur.',
+      rule:
+          'El auto cede a quienes ya circulan en la glorieta. En este ejercicio, la moto pasa antes que la bicicleta porque va delante.',
       image: 'escena_2.png',
       users: [
         _RoadUser(
-          id: 'moto', tag: 'A', label: 'Moto en circulación', detail: 'Va adelante dentro de la glorieta',
-          sprite: 'moto.png', color: culturaRed, width: 79, height: 122,
+          id: 'moto',
+          tag: 'A',
+          label: 'Moto en circulación',
+          detail: 'Va adelante dentro de la glorieta',
+          sprite: 'moto.png',
+          color: culturaRed,
+          width: 79,
+          height: 122,
           path: [
             _Waypoint(680, 302, -.62),
             _Waypoint(614, 244, -.99),
@@ -79,8 +101,14 @@ class _QuienPasaPrimeroScreenState extends State<QuienPasaPrimeroScreen>
           ],
         ),
         _RoadUser(
-          id: 'bici', tag: 'B', label: 'Bicicleta en la glorieta', detail: 'Circula detrás de la moto',
-          sprite: 'bici.png', color: culturaGreen, width: 72, height: 113,
+          id: 'bici',
+          tag: 'B',
+          label: 'Bicicleta en la glorieta',
+          detail: 'Circula detrás de la moto',
+          sprite: 'bici.png',
+          color: culturaGreen,
+          width: 72,
+          height: 113,
           path: [
             _Waypoint(718, 500, -.15),
             _Waypoint(716, 395, -.28),
@@ -90,8 +118,14 @@ class _QuienPasaPrimeroScreenState extends State<QuienPasaPrimeroScreen>
           ],
         ),
         _RoadUser(
-          id: 'auto', tag: 'C', label: 'Auto que se incorpora', detail: 'Tiene señalamiento CEDA',
-          sprite: 'auto_amarillo.png', color: culturaBlue, width: 99, height: 150,
+          id: 'auto',
+          tag: 'C',
+          label: 'Auto que se incorpora',
+          detail: 'Tiene señalamiento CEDA',
+          sprite: 'auto_amarillo.png',
+          color: culturaBlue,
+          width: 99,
+          height: 150,
           path: [
             _Waypoint(556, 815, 0),
             _Waypoint(556, 736, 0),
@@ -107,13 +141,21 @@ class _QuienPasaPrimeroScreenState extends State<QuienPasaPrimeroScreen>
     ),
     _IntersectionPuzzle(
       title: 'Paso de emergencia',
-      context: 'Se acerca una ambulancia con señales activas. Una persona espera para cruzar y un auto permanece detenido.',
-      rule: 'Se facilita el paso de la ambulancia sin generar otro riesgo. Cuando ha pasado, la persona puede cruzar y el auto espera.',
+      context:
+          'Se acerca una ambulancia con señales activas. Una persona espera para cruzar y un auto permanece detenido.',
+      rule:
+          'Se facilita el paso de la ambulancia sin generar otro riesgo. Cuando ha pasado, la persona puede cruzar y el auto espera.',
       image: 'escena_3.png',
       users: [
         _RoadUser(
-          id: 'ambulancia', tag: 'A', label: 'Ambulancia con sirena', detail: 'Se aproxima por la izquierda',
-          sprite: 'ambulancia.png', color: culturaRed, width: 109, height: 161,
+          id: 'ambulancia',
+          tag: 'A',
+          label: 'Ambulancia con sirena',
+          detail: 'Se aproxima por la izquierda',
+          sprite: 'ambulancia.png',
+          color: culturaRed,
+          width: 109,
+          height: 161,
           path: [
             _Waypoint(99, 510, math.pi / 2),
             _Waypoint(278, 510, math.pi / 2),
@@ -123,8 +165,14 @@ class _QuienPasaPrimeroScreenState extends State<QuienPasaPrimeroScreen>
           ],
         ),
         _RoadUser(
-          id: 'peaton', tag: 'B', label: 'Persona que espera', detail: 'Cruza después de la ambulancia',
-          sprite: 'peaton.png', color: culturaGreen, width: 77, height: 109,
+          id: 'peaton',
+          tag: 'B',
+          label: 'Persona que espera',
+          detail: 'Cruza después de la ambulancia',
+          sprite: 'peaton.png',
+          color: culturaGreen,
+          width: 77,
+          height: 109,
           path: [
             _Waypoint(735, 311, math.pi),
             _Waypoint(735, 406, math.pi),
@@ -133,8 +181,14 @@ class _QuienPasaPrimeroScreenState extends State<QuienPasaPrimeroScreen>
           ],
         ),
         _RoadUser(
-          id: 'auto', tag: 'C', label: 'Automóvil detenido', detail: 'Espera su oportunidad de girar',
-          sprite: 'auto_turquesa.png', color: culturaBlue, width: 100, height: 151,
+          id: 'auto',
+          tag: 'C',
+          label: 'Automóvil detenido',
+          detail: 'Espera su oportunidad de girar',
+          sprite: 'auto_turquesa.png',
+          color: culturaBlue,
+          width: 100,
+          height: 151,
           path: [
             _Waypoint(567, 800, 0),
             _Waypoint(567, 663, 0),
@@ -149,13 +203,21 @@ class _QuienPasaPrimeroScreenState extends State<QuienPasaPrimeroScreen>
     ),
     _IntersectionPuzzle(
       title: 'Cruce con giro pendiente',
-      context: 'La bicicleta ya entra al cruce desde la derecha. Después llega el auto que sigue recto. La moto espera para girar.',
-      rule: 'Aquí la bicicleta ya inició el cruce; después pasa el auto recto y por último gira la moto. En la calle real revisa señalamiento, posiciones y llegada.',
+      context:
+          'La bicicleta ya entra al cruce desde la derecha. Después llega el auto que sigue recto. La moto espera para girar.',
+      rule:
+          'Aquí la bicicleta ya inició el cruce; después pasa el auto recto y por último gira la moto. En la calle real revisa señalamiento, posiciones y llegada.',
       image: 'escena_4.png',
       users: [
         _RoadUser(
-          id: 'bici', tag: 'A', label: 'Bicicleta a la derecha', detail: 'Ya está entrando al cruce',
-          sprite: 'bici.png', color: culturaGreen, width: 76, height: 118,
+          id: 'bici',
+          tag: 'A',
+          label: 'Bicicleta a la derecha',
+          detail: 'Ya está entrando al cruce',
+          sprite: 'bici.png',
+          color: culturaGreen,
+          width: 76,
+          height: 118,
           path: [
             _Waypoint(747, 351, -math.pi / 2),
             _Waypoint(631, 351, -math.pi / 2),
@@ -165,8 +227,14 @@ class _QuienPasaPrimeroScreenState extends State<QuienPasaPrimeroScreen>
           ],
         ),
         _RoadUser(
-          id: 'auto_norte', tag: 'B', label: 'Auto que sigue recto', detail: 'Circula hacia el sur',
-          sprite: 'auto_azul.png', color: culturaBlue, width: 103, height: 151,
+          id: 'auto_norte',
+          tag: 'B',
+          label: 'Auto que sigue recto',
+          detail: 'Circula hacia el sur',
+          sprite: 'auto_azul.png',
+          color: culturaBlue,
+          width: 103,
+          height: 151,
           path: [
             _Waypoint(421, 112, math.pi),
             _Waypoint(421, 270, math.pi),
@@ -176,8 +244,14 @@ class _QuienPasaPrimeroScreenState extends State<QuienPasaPrimeroScreen>
           ],
         ),
         _RoadUser(
-          id: 'moto_giro', tag: 'C', label: 'Moto que espera para girar', detail: 'No debe atravesarse',
-          sprite: 'moto.png', color: culturaRed, width: 76, height: 125,
+          id: 'moto_giro',
+          tag: 'C',
+          label: 'Moto que espera para girar',
+          detail: 'No debe atravesarse',
+          sprite: 'moto.png',
+          color: culturaRed,
+          width: 76,
+          height: 125,
           path: [
             _Waypoint(578, 814, 0),
             _Waypoint(578, 652, 0),
@@ -218,7 +292,9 @@ class _QuienPasaPrimeroScreenState extends State<QuienPasaPrimeroScreen>
   }
 
   void _moveItem(int oldIndex, int newIndex) {
-    if (_checked || oldIndex == newIndex || newIndex < 0 ||
+    if (_checked ||
+        oldIndex == newIndex ||
+        newIndex < 0 ||
         newIndex >= _order.length) {
       return;
     }
@@ -279,8 +355,8 @@ class _QuienPasaPrimeroScreenState extends State<QuienPasaPrimeroScreen>
     final stars = _solved == _puzzles.length && _mistakes == 0
         ? 3
         : _solved >= 3
-            ? 2
-            : 1;
+        ? 2
+        : 1;
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
@@ -294,9 +370,7 @@ class _QuienPasaPrimeroScreenState extends State<QuienPasaPrimeroScreen>
           intersections: _solved,
           onReplay: () => Navigator.pushReplacement(
             context,
-            MaterialPageRoute(
-              builder: (_) => const QuienPasaPrimeroScreen(),
-            ),
+            MaterialPageRoute(builder: (_) => const QuienPasaPrimeroScreen()),
           ),
         ),
       ),
@@ -340,21 +414,36 @@ class _QuienPasaPrimeroScreenState extends State<QuienPasaPrimeroScreen>
                                 Expanded(
                                   flex: 6,
                                   child: SingleChildScrollView(
-                                    padding: const EdgeInsets.fromLTRB(16, 12, 10, 24),
+                                    padding: const EdgeInsets.fromLTRB(
+                                      16,
+                                      12,
+                                      10,
+                                      24,
+                                    ),
                                     child: _scene(puzzle),
                                   ),
                                 ),
                                 Expanded(
                                   flex: 4,
                                   child: SingleChildScrollView(
-                                    padding: const EdgeInsets.fromLTRB(8, 12, 18, 24),
+                                    padding: const EdgeInsets.fromLTRB(
+                                      8,
+                                      12,
+                                      18,
+                                      24,
+                                    ),
                                     child: _orderPanel(puzzle),
                                   ),
                                 ),
                               ],
                             )
                           : SingleChildScrollView(
-                              padding: const EdgeInsets.fromLTRB(14, 10, 14, 28),
+                              padding: const EdgeInsets.fromLTRB(
+                                14,
+                                10,
+                                14,
+                                28,
+                              ),
                               child: Column(
                                 children: [
                                   _scene(puzzle),
@@ -389,7 +478,10 @@ class _QuienPasaPrimeroScreenState extends State<QuienPasaPrimeroScreen>
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 7,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFE9F3FF),
                   borderRadius: BorderRadius.circular(12),
@@ -498,19 +590,20 @@ class _QuienPasaPrimeroScreenState extends State<QuienPasaPrimeroScreen>
                           Positioned(
                             top: 20,
                             left: 20,
-                            child: _sceneTag(
-                              Icons.map_outlined,
-                              'VISTA AÉREA',
-                            ),
+                            child: _sceneTag(Icons.map_outlined, 'VISTA AÉREA'),
                           ),
                           if (_checked)
                             Positioned(
                               top: 20,
                               right: 20,
                               child: _sceneTag(
-                                _correct ? Icons.check_circle : Icons.warning_amber_rounded,
+                                _correct
+                                    ? Icons.check_circle
+                                    : Icons.warning_amber_rounded,
                                 _correct ? 'ORDEN CORRECTO' : 'REVISA EL ORDEN',
-                                color: _correct ? const Color(0xFF096E50) : const Color(0xFF923F2D),
+                                color: _correct
+                                    ? const Color(0xFF096E50)
+                                    : const Color(0xFF923F2D),
                               ),
                             ),
                         ],
@@ -572,8 +665,7 @@ class _QuienPasaPrimeroScreenState extends State<QuienPasaPrimeroScreen>
         ? (_movement.value * _order.length - index).clamp(0.0, 1.0).toDouble()
         : 0.0;
     final pose = user.poseAt(local);
-    final active = _checked && _correct &&
-        local > 0 && local < 1;
+    final active = _checked && _correct && local > 0 && local < 1;
     final pulse = _checked && !_correct
         ? (math.sin(_movement.value * math.pi * 5).abs() * .5 + .3)
         : 0.0;
@@ -693,9 +785,8 @@ class _QuienPasaPrimeroScreenState extends State<QuienPasaPrimeroScreen>
             shrinkWrap: true,
             buildDefaultDragHandles: false,
             physics: const NeverScrollableScrollPhysics(),
-            onReorder: (oldIndex, newIndex) {
+            onReorderItem: (oldIndex, newIndex) {
               if (_checked) return;
-              if (newIndex > oldIndex) newIndex--;
               _moveItem(oldIndex, newIndex);
             },
             proxyDecorator: (child, index, animation) => Material(
@@ -706,10 +797,11 @@ class _QuienPasaPrimeroScreenState extends State<QuienPasaPrimeroScreen>
             ),
             itemBuilder: (context, index) {
               final user = _order[index];
-              final right = _checked &&
-                  user.id == puzzle.solution[index];
+              final right = _checked && user.id == puzzle.solution[index];
               final borderColor = _checked
-                  ? right ? culturaGreen : culturaRed
+                  ? right
+                        ? culturaGreen
+                        : culturaRed
                   : const Color(0xFFDCE8F1);
               return Container(
                 key: ValueKey(user.id),
@@ -781,17 +873,16 @@ class _QuienPasaPrimeroScreenState extends State<QuienPasaPrimeroScreen>
                             user.detail,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: _slate,
-                            ),
+                            style: const TextStyle(fontSize: 11, color: _slate),
                           ),
                         ],
                       ),
                     ),
                     if (_checked)
                       Icon(
-                        right ? Icons.check_circle_rounded : Icons.cancel_rounded,
+                        right
+                            ? Icons.check_circle_rounded
+                            : Icons.cancel_rounded,
                         color: right ? culturaGreen : culturaRed,
                         size: 23,
                       )
@@ -801,7 +892,9 @@ class _QuienPasaPrimeroScreenState extends State<QuienPasaPrimeroScreen>
                         children: [
                           _reorderButton(
                             Icons.keyboard_arrow_up_rounded,
-                            index > 0 ? () => _moveItem(index, index - 1) : null,
+                            index > 0
+                                ? () => _moveItem(index, index - 1)
+                                : null,
                           ),
                           _reorderButton(
                             Icons.keyboard_arrow_down_rounded,
@@ -857,7 +950,9 @@ class _QuienPasaPrimeroScreenState extends State<QuienPasaPrimeroScreen>
                               ? '¡Cruce resuelto!'
                               : 'Todavía hay un conflicto',
                           style: TextStyle(
-                            color: _correct ? const Color(0xFF16865A) : culturaRed,
+                            color: _correct
+                                ? const Color(0xFF16865A)
+                                : culturaRed,
                             fontWeight: FontWeight.w900,
                             fontSize: 16,
                           ),
@@ -884,7 +979,11 @@ class _QuienPasaPrimeroScreenState extends State<QuienPasaPrimeroScreen>
           SizedBox(
             width: double.infinity,
             child: GamePressable(
-              onPressed: !_checked ? _check : _correct ? _next : _retry,
+              onPressed: !_checked
+                  ? _check
+                  : _correct
+                  ? _next
+                  : _retry,
               color: _checked && !_correct ? culturaRed : culturaBlue,
               padding: const EdgeInsets.symmetric(vertical: 15),
               child: Row(
@@ -895,8 +994,8 @@ class _QuienPasaPrimeroScreenState extends State<QuienPasaPrimeroScreen>
                     !_checked
                         ? Icons.play_arrow_rounded
                         : _correct
-                            ? Icons.arrow_forward_rounded
-                            : Icons.replay_rounded,
+                        ? Icons.arrow_forward_rounded
+                        : Icons.replay_rounded,
                     color: Colors.white,
                     size: 22,
                   ),
@@ -906,10 +1005,10 @@ class _QuienPasaPrimeroScreenState extends State<QuienPasaPrimeroScreen>
                       !_checked
                           ? 'Comprobar y ver el cruce'
                           : _correct
-                              ? (_level + 1 == _puzzles.length
-                                  ? 'Ver resultado'
-                                  : 'Siguiente cruce')
-                              : 'Reordenar e intentar otra vez',
+                          ? (_level + 1 == _puzzles.length
+                                ? 'Ver resultado'
+                                : 'Siguiente cruce')
+                          : 'Reordenar e intentar otra vez',
                       textAlign: TextAlign.center,
                       style: const TextStyle(fontWeight: FontWeight.w900),
                     ),
@@ -959,7 +1058,10 @@ class _QuienPasaPrimeroScreenState extends State<QuienPasaPrimeroScreen>
                   decoration: BoxDecoration(
                     color: const Color(0xFF1E4D71),
                     borderRadius: BorderRadius.circular(31),
-                    border: Border.all(color: const Color(0xFF88D5E2), width: 2),
+                    border: Border.all(
+                      color: const Color(0xFF88D5E2),
+                      width: 2,
+                    ),
                   ),
                   child: const Icon(
                     Icons.alt_route_rounded,
@@ -1060,13 +1162,20 @@ class _RoadUser {
     double catmull(double p0, double p1, double p2, double p3) {
       final t2 = u * u;
       final t3 = t2 * u;
-      return .5 * ((2 * p1) + (-p0 + p2) * u +
-          (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 +
-          (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
+      return .5 *
+          ((2 * p1) +
+              (-p0 + p2) * u +
+              (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 +
+              (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
     }
+
     var delta = b.heading - a.heading;
-    while (delta > math.pi) { delta -= math.pi * 2; }
-    while (delta < -math.pi) { delta += math.pi * 2; }
+    while (delta > math.pi) {
+      delta -= math.pi * 2;
+    }
+    while (delta < -math.pi) {
+      delta += math.pi * 2;
+    }
     final smooth = u * u * (3 - 2 * u);
     return _Waypoint(
       catmull(before.x, a.x, b.x, after.x),

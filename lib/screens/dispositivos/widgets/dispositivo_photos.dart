@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../services/guardianes_camino_dispositivos_service.dart';
 import '../../../widgets/safe_network_image.dart';
@@ -35,7 +35,7 @@ class DispositivoPhotoPreview extends StatelessWidget {
                     loadingBuilder: (context, progress) => const Center(
                       child: CircularProgressIndicator(strokeWidth: 2),
                     ),
-                    errorBuilder: (_, __, ___) =>
+                    errorBuilder: (_, _, _) =>
                         const Center(child: Icon(Icons.broken_image, size: 34)),
                   ),
                   if (resolved.length > 1)
@@ -87,7 +87,7 @@ class DispositivoPhotosStrip extends StatelessWidget {
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           itemCount: resolved.length,
-          separatorBuilder: (_, __) => const SizedBox(width: 10),
+          separatorBuilder: (_, _) => const SizedBox(width: 10),
           itemBuilder: (context, index) {
             final url = resolved[index];
             return ClipRRect(
@@ -108,7 +108,7 @@ class DispositivoPhotosStrip extends StatelessWidget {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         ),
                       ),
-                      errorBuilder: (_, __, ___) => const Icon(
+                      errorBuilder: (_, _, _) => const Icon(
                         Icons.broken_image,
                         color: Color(0xFF64748B),
                       ),
@@ -138,7 +138,7 @@ void showDispositivoPhotoDialog(BuildContext context, String rawUrl) {
           child: SafeNetworkImage(
             url,
             fit: BoxFit.contain,
-            errorBuilder: (_, __, ___) => const Padding(
+            errorBuilder: (_, _, _) => const Padding(
               padding: EdgeInsets.all(24),
               child: Text('No se pudo cargar la imagen.'),
             ),

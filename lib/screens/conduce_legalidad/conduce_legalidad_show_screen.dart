@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:file_saver/file_saver.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -57,6 +57,7 @@ class _ConduceLegalidadShowScreenState extends State<ConduceLegalidadShowScreen>
   int? _creatorFilterId;
   String _captureQuery = '';
   Timer? _feedingClosureTimer;
+  bool _openedHighlightedCapture = false;
 
   @override
   void initState() {
@@ -266,6 +267,7 @@ class _ConduceLegalidadShowScreenState extends State<ConduceLegalidadShowScreen>
         _loading = false;
       });
       _scheduleFeedingClosure(operativo);
+      _openHighlightedCapture(operativo);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -273,6 +275,26 @@ class _ConduceLegalidadShowScreenState extends State<ConduceLegalidadShowScreen>
         _loading = false;
       });
     }
+  }
+
+  void _openHighlightedCapture(ConduceLegalidadOperativo operativo) {
+    final capturaId = widget.highlightedCapturaId;
+    if (_openedHighlightedCapture || capturaId == null) return;
+
+    ConduceLegalidadCaptura? target;
+    for (final captura in operativo.capturas) {
+      if (captura.id == capturaId) {
+        target = captura;
+        break;
+      }
+    }
+    if (target == null) return;
+
+    _openedHighlightedCapture = true;
+    final selected = target;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_openCapturaDetail(selected));
+    });
   }
 
   Future<void> _shareTotals() async {
@@ -643,7 +665,7 @@ class _ConduceLegalidadShowScreenState extends State<ConduceLegalidadShowScreen>
       arguments: {
         'operativoId': widget.operativoId,
         'capturaId': captura.id,
-        if (operativo != null) 'operativo': operativo,
+        'operativo': ?operativo,
         'captura': captura,
       },
     );
@@ -688,13 +710,18 @@ class _ConduceLegalidadShowScreenState extends State<ConduceLegalidadShowScreen>
 
       final result = await OpenFilex.open(file.path);
       if (result.type != ResultType.done) {
-        await Share.shareXFiles([
-          XFile(
-            file.path,
-            mimeType:
-                'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        await SharePlus.instance.share(
+          ShareParams(
+            files: [
+              XFile(
+                file.path,
+                mimeType:
+                    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+              ),
+            ],
+            text: 'Informe Policial Homologado $fileName',
           ),
-        ], text: 'Informe Policial Homologado $fileName');
+        );
       }
     } catch (e) {
       if (!mounted) return;

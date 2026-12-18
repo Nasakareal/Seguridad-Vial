@@ -83,7 +83,7 @@ class PersistentNetworkImageCache {
     unawaited(
       operation.then<void>(
         (_) => _removeInFlight(url, operation),
-        onError: (_, __) => _removeInFlight(url, operation),
+        onError: (_, _) => _removeInFlight(url, operation),
       ),
     );
     return operation;

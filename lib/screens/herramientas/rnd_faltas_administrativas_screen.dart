@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -222,7 +222,7 @@ class _RndFaltasAdministrativasScreenState
 
   Future<void> _shareMessage() async {
     if (!_validate()) return;
-    await Share.share(_buildMensaje());
+    await SharePlus.instance.share(ShareParams(text: _buildMensaje()));
   }
 
   bool _validate() {
@@ -591,7 +591,7 @@ class _RndFaltasAdministrativasScreenState
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: DropdownButtonFormField<String>(
-        value: value,
+        initialValue: value,
         isExpanded: true,
         decoration: InputDecoration(
           labelText: label,

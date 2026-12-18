@@ -169,8 +169,10 @@ class GeoService {
 
   static Future<Position> _getSinglePosition() {
     return Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.high,
-      timeLimit: _fallbackPositionTimeout,
+      locationSettings: LocationSettings(
+        accuracy: LocationAccuracy.high,
+        timeLimit: _fallbackPositionTimeout,
+      ),
     );
   }
 

@@ -4,7 +4,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/croquis/croquis_catalog.dart';
@@ -162,7 +162,7 @@ class _CroquisScreenState extends State<CroquisScreen> {
         _images[src] = info.image;
         if (mounted) setState(() {});
       },
-      onError: (_, __) {
+      onError: (_, _) {
         stream.removeListener(listener);
         _loadingImages.remove(src);
       },
@@ -1536,7 +1536,7 @@ class _CatalogButton extends StatelessWidget {
               child: Image.network(
                 item.src,
                 fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) =>
+                errorBuilder: (_, _, _) =>
                     const Icon(Icons.image_not_supported),
               ),
             ),

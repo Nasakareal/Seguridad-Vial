@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -473,7 +473,7 @@ class _ActividadEditScreenState extends State<ActividadEditScreen> {
   bool get _usesInfraccionSelector => _isConduceLegalidad || _isAlCorralon;
 
   List<ConduceLegalidadFundamento> get _fundamentosConduceSeleccionados => [
-    if (_fundamentoConduce != null) _fundamentoConduce!,
+    ?_fundamentoConduce,
     ..._fundamentosConduceAdicionales.whereType<ConduceLegalidadFundamento>(),
   ];
 
@@ -1159,7 +1159,7 @@ class _ActividadEditScreenState extends State<ActividadEditScreen> {
       child: SafeNetworkImage(
         url,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => Container(
+        errorBuilder: (_, _, _) => Container(
           color: Colors.grey.shade200,
           child: const Center(child: Text('No se pudo cargar la imagen.')),
         ),
@@ -1191,7 +1191,7 @@ class _ActividadEditScreenState extends State<ActividadEditScreen> {
             child: SafeNetworkImage(
               url,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(
+              errorBuilder: (_, _, _) => Container(
                 color: Colors.grey.shade200,
                 child: const Center(child: Text('No se pudo cargar.')),
               ),
@@ -1364,7 +1364,7 @@ class _ActividadEditScreenState extends State<ActividadEditScreen> {
                   children: [
                     DropdownButtonFormField<int>(
                       key: _categoriaFieldKey,
-                      value: _categoriaId,
+                      initialValue: _categoriaId,
                       items: [
                         const DropdownMenuItem<int>(
                           value: null,
@@ -1407,7 +1407,7 @@ class _ActividadEditScreenState extends State<ActividadEditScreen> {
                     const SizedBox(height: 12),
                     DropdownButtonFormField<int>(
                       key: _subcategoriaFieldKey,
-                      value: _subcategoriaId,
+                      initialValue: _subcategoriaId,
                       items: [
                         DropdownMenuItem<int>(
                           value: null,

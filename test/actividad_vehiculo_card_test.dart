@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seguridad_vial_app/models/actividad.dart';
 import 'package:seguridad_vial_app/screens/actividades/widgets/actividad_vehiculo_modal.dart';

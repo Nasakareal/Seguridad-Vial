@@ -12,6 +12,7 @@ import 'auth_service.dart';
 /// and background isolates cannot overwrite each other's pending samples.
 class ResponseRouteRecorder {
   static bool _flushing = false;
+  static const Duration uploadInterval = Duration(minutes: 5);
   static DateTime? _lastAttempt;
   static String? _lastBucket;
   static Future<void>? _activeFlush;
@@ -51,7 +52,7 @@ class ResponseRouteRecorder {
           'lng': position.longitude,
           'accuracy': position.accuracy,
           'captured_at': position.timestamp.toUtc().toIso8601String(),
-          if (patrolId != null) 'patrulla_id': patrolId,
+          'patrulla_id': ?patrolId,
         }),
         flush: true,
       );
@@ -61,8 +62,7 @@ class ResponseRouteRecorder {
     // Saving never waits for the network; a slow request cannot stop GPS capture.
     if (!_flushing &&
         (_lastAttempt == null ||
-            DateTime.now().difference(_lastAttempt!) >=
-                const Duration(seconds: 40))) {
+            DateTime.now().difference(_lastAttempt!) >= uploadInterval)) {
       _activeFlush = _flush(directory, apiBase, userId);
     }
   }

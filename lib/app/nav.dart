@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../core/globals.dart';
@@ -9,6 +9,7 @@ import '../bootstrap/native_messaging_state.dart';
 import '../bootstrap/push_handlers.dart';
 import '../services/comunicacion_notification_service.dart';
 import '../services/auth_service.dart';
+import '../services/location_flag_service.dart';
 import '../services/waze_notification_service.dart';
 import 'routes.dart';
 
@@ -60,6 +61,7 @@ class _PushNavBinderState extends State<PushNavBinder> {
 
     FirebaseMessaging.instance.getInitialMessage().then((msg) async {
       if (msg == null) return;
+      if (await LocationFlagService.applyPushData(msg.data)) return;
       if (await _suppressWazeForVialidades(msg)) return;
       final data = msg.data.map((k, v) => MapEntry(k.toString(), v));
       handlePushTap(data);
@@ -69,6 +71,7 @@ class _PushNavBinderState extends State<PushNavBinder> {
       RemoteMessage message,
     ) async {
       try {
+        if (await LocationFlagService.applyPushData(message.data)) return;
         if (ComunicacionNotificationService.esComunicacion(message)) {
           return;
         }
@@ -119,6 +122,7 @@ class _PushNavBinderState extends State<PushNavBinder> {
       RemoteMessage message,
     ) async {
       try {
+        if (await LocationFlagService.applyPushData(message.data)) return;
         if (ComunicacionNotificationService.esComunicacion(message)) {
           return;
         }

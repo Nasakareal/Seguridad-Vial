@@ -1,6 +1,6 @@
 // lib/widgets/alerts_listener.dart
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../app/routes.dart';
 import '../services/alert_service.dart';
 import '../services/auth_service.dart';
@@ -17,7 +17,9 @@ class AlertsListener extends StatefulWidget {
 
 class _AlertsListenerState extends State<AlertsListener>
     with WidgetsBindingObserver {
-  static const Duration _pollInterval = Duration(seconds: 30);
+  // Las alertas operativas también llegan por FCM. Este sondeo es únicamente
+  // un respaldo por si Android demora o descarta un push.
+  static const Duration _pollInterval = Duration(minutes: 5);
 
   Timer? _timer;
   bool _busy = false;

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/lesionados/lesionados_catalog.dart';
 import '../../services/offline_sync_service.dart';
@@ -278,7 +278,7 @@ class _LesionadoEditScreenState extends State<LesionadoEditScreen> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: DropdownButtonFormField<String>(
-                            value: _sexo,
+                            initialValue: _sexo,
                             isExpanded: true,
                             decoration: const InputDecoration(
                               labelText: 'Sexo (opcional)',
@@ -312,7 +312,7 @@ class _LesionadoEditScreenState extends State<LesionadoEditScreen> {
                     const SizedBox(height: 12),
 
                     DropdownButtonFormField<String>(
-                      value: _tipoLesion,
+                      initialValue: _tipoLesion,
                       isExpanded: true,
                       decoration: const InputDecoration(
                         labelText: 'Tipo de lesión',
@@ -338,7 +338,7 @@ class _LesionadoEditScreenState extends State<LesionadoEditScreen> {
                     const SizedBox(height: 12),
 
                     DropdownButtonFormField<String>(
-                      value: _tipoVictima,
+                      initialValue: _tipoVictima,
                       isExpanded: true,
                       decoration: const InputDecoration(
                         labelText: 'Tipo de lesionado',

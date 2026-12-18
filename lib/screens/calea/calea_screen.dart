@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/routes.dart';
 import '../../models/calea.dart';
@@ -310,7 +310,7 @@ class _CaleaScreenState extends State<CaleaScreen> {
             ),
           if (!_studyMode) const SizedBox(height: 12),
           DropdownButtonFormField<String>(
-            value: _meta.categorias.contains(_categoria) ? _categoria : '',
+            initialValue: _meta.categorias.contains(_categoria) ? _categoria : '',
             isExpanded: true,
             decoration: InputDecoration(
               filled: true,

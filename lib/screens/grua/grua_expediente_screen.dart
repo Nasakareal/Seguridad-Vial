@@ -1,5 +1,5 @@
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../core/vehiculos/colores_vehiculo.dart';
@@ -183,7 +183,7 @@ class _GruaExpedienteScreenState extends State<GruaExpedienteScreen> {
       final fields = <String, String>{
         for (final entry in _c.entries) entry.key: entry.value.text.trim(),
         'modalidad_servicio': _modalidad,
-        if (_tipoGeneral != null) 'tipo_general_vehiculo': _tipoGeneral!,
+        'tipo_general_vehiculo': ?_tipoGeneral,
         if (_maniobras != null) 'realizo_maniobras': _maniobras! ? '1' : '0',
         for (final entry in _inventario.entries)
           'inventario_recepcion[${entry.key}]': entry.value ? '1' : '0',
@@ -233,7 +233,7 @@ class _GruaExpedienteScreenState extends State<GruaExpedienteScreen> {
           children: [
             _section('Vehículo', Icons.directions_car, [
               DropdownButtonFormField<String>(
-                value: _tipoGeneral,
+                initialValue: _tipoGeneral,
                 decoration: const InputDecoration(
                   labelText: 'Tipo de vehículo *',
                   border: OutlineInputBorder(),
@@ -254,7 +254,7 @@ class _GruaExpedienteScreenState extends State<GruaExpedienteScreen> {
                     value == null ? 'Campo obligatorio' : null,
               ),
               DropdownButtonFormField<String>(
-                value:
+                initialValue:
                     VehiculoTaxonomia.carroceriasDeTipoGeneral(
                       _tipoGeneral,
                     ).contains(_c['tipo']!.text)
@@ -287,7 +287,7 @@ class _GruaExpedienteScreenState extends State<GruaExpedienteScreen> {
               _field('linea', 'Línea', required: true),
               _field('modelo', 'Modelo / año'),
               DropdownButtonFormField<String>(
-                value:
+                initialValue:
                     ColoresVehiculo.opcionesConActual(
                       _c['color']!.text,
                     ).contains(_c['color']!.text)
@@ -310,7 +310,7 @@ class _GruaExpedienteScreenState extends State<GruaExpedienteScreen> {
               ),
               _field('placas', 'Placas'),
               DropdownButtonFormField<String>(
-                value:
+                initialValue:
                     EstadosRepublica.estados.any(
                       (item) => item['value'] == _c['estado_placas']!.text,
                     )
@@ -333,7 +333,7 @@ class _GruaExpedienteScreenState extends State<GruaExpedienteScreen> {
               ),
               _field('serie', 'NIV / serie'),
               DropdownButtonFormField<String>(
-                value: VehiculoFormService.tipoServicioPlacaValue(
+                initialValue: VehiculoFormService.tipoServicioPlacaValue(
                   _c['tipo_servicio']!.text,
                 ),
                 decoration: const InputDecoration(
@@ -358,7 +358,7 @@ class _GruaExpedienteScreenState extends State<GruaExpedienteScreen> {
             ]),
             _section('Servicio auxiliar', Icons.local_shipping_outlined, [
               DropdownButtonFormField<String>(
-                value: _modalidad,
+                initialValue: _modalidad,
                 decoration: const InputDecoration(
                   labelText: 'Modalidad *',
                   border: OutlineInputBorder(),

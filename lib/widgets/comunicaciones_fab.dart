@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../screens/comunicaciones/comunicaciones_screen.dart';
 import '../../services/comunicacion_notification_service.dart';

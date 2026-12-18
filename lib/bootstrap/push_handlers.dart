@@ -10,6 +10,7 @@ import '../firebase_options.dart';
 import '../app/routes.dart';
 import '../services/comunicacion_notification_service.dart';
 import '../services/auth_service.dart';
+import '../services/location_flag_service.dart';
 import '../services/waze_notification_service.dart';
 
 Map<String, dynamic>? _pendingPushTapData;
@@ -17,6 +18,7 @@ Map<String, dynamic>? _pendingPushTapData;
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  if (await LocationFlagService.applyPushData(message.data)) return;
   final type = (message.data['type'] ?? '').toString().toUpperCase();
   if ((type == 'WAZE_ACCIDENT' || type == 'WAZE_ROAD_CLOSED') &&
       await AuthService.isVialidadesUrbanasUser()) {

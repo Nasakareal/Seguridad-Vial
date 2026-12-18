@@ -17,6 +17,6 @@ class VialidadesUrbanasShareService {
       return;
     }
 
-    await Share.share(message);
+    await SharePlus.instance.share(ShareParams(text: message));
   }
 }

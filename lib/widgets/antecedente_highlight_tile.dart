@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AntecedenteHighlightTile extends StatelessWidget {
   final String title;
@@ -34,7 +34,7 @@ class AntecedenteHighlightTile extends StatelessWidget {
             horizontal: 12,
             vertical: 2,
           ),
-          activeColor: accent,
+          activeThumbColor: accent,
           activeTrackColor: Colors.amber.shade300,
           secondary: Icon(icon, color: accent),
           title: Text(

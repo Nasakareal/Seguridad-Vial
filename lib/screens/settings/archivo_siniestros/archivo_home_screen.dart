@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../services/archivo_siniestros_service.dart';
 import 'archivo_areas_screen.dart';

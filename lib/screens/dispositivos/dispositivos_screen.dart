@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../models/guardianes_camino_dispositivo.dart';
 import '../../services/app_version_service.dart';
@@ -334,7 +334,7 @@ class _DispositivosScreenState extends State<DispositivosScreen>
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
-          value: _catalogoNombreFiltro,
+          initialValue: _catalogoNombreFiltro,
           items: [
             const DropdownMenuItem<String>(
               value: null,

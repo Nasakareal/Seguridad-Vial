@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../models/archivo_siniestros/archivo_models.dart';
 import '../../../services/archivo_siniestros_service.dart';
 import 'widgets/archivo_ui.dart';
@@ -81,7 +81,7 @@ class _ArchivoAnaquelesScreenState extends State<ArchivoAnaquelesScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     DropdownButtonFormField<int>(
-                      value: areaId,
+                      initialValue: areaId,
                       decoration: archivoInput('Área'),
                       isExpanded: true,
                       items: _areas
@@ -275,7 +275,7 @@ class _ArchivoAnaquelesScreenState extends State<ArchivoAnaquelesScreen> {
               padding: const EdgeInsets.all(14),
               children: [
                 DropdownButtonFormField<int?>(
-                  value: _areaFilter,
+                  initialValue: _areaFilter,
                   isExpanded: true,
                   decoration: archivoInput('Filtrar por área'),
                   items: [

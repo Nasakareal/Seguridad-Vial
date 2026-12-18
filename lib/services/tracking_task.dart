@@ -119,8 +119,10 @@ class TrackingTaskHandler extends TaskHandler {
       if (!canShare) return;
 
       final pos = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
-        timeLimit: const Duration(seconds: 15),
+        locationSettings: LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: const Duration(seconds: 15),
+        ),
       );
 
       if (pos.accuracy.isNaN || !pos.accuracy.isFinite || pos.accuracy > 150) {

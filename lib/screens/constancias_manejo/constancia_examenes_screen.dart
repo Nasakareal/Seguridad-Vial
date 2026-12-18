@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../models/constancia_manejo.dart';
 import '../../services/constancias_manejo_service.dart';
@@ -199,7 +199,7 @@ class _ConstanciaExamenesScreenState extends State<ConstanciaExamenesScreen> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(14, 8, 14, 24),
               itemCount: _items.length + (_loadingMore ? 1 : 0),
-              separatorBuilder: (_, __) => const SizedBox(height: 10),
+              separatorBuilder: (_, _) => const SizedBox(height: 10),
               itemBuilder: (context, index) {
                 if (index >= _items.length) {
                   return const Padding(
@@ -267,7 +267,7 @@ class _ExamFilters extends StatelessWidget {
               children: [
                 Expanded(
                   child: DropdownButtonFormField<String?>(
-                    value: estatus,
+                    initialValue: estatus,
                     isExpanded: true,
                     decoration: const InputDecoration(
                       labelText: 'Estado',
@@ -295,7 +295,7 @@ class _ExamFilters extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: DropdownButtonFormField<String?>(
-                    value: modalidad,
+                    initialValue: modalidad,
                     isExpanded: true,
                     decoration: const InputDecoration(
                       labelText: 'Modalidad',

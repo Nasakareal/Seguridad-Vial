@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../services/cultura_vial_audio_service.dart';
 import '../widgets/game_ui.dart';
@@ -542,7 +542,7 @@ class _DetectaPeligroScreenState extends State<DetectaPeligroScreen>
                   '$_art${scenario.image}',
                   fit: BoxFit.fill,
                   filterQuality: FilterQuality.medium,
-                  errorBuilder: (_, __, ___) => const ColoredBox(
+                  errorBuilder: (_, _, _) => const ColoredBox(
                     color: Color(0xFF294E68),
                     child: Center(
                       child: Icon(
@@ -738,7 +738,7 @@ class _DetectaPeligroScreenState extends State<DetectaPeligroScreen>
             '$_art$file',
             fit: BoxFit.fill,
             filterQuality: FilterQuality.high,
-            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+            errorBuilder: (_, _, _) => const SizedBox.shrink(),
           ),
         ),
       ),

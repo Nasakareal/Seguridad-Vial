@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
@@ -38,7 +38,7 @@ class _MapaPatrullasScreenState extends State<MapaPatrullasScreen>
 
   Timer? _timer;
 
-  static const Duration _refreshEvery = Duration(seconds: 10);
+  static const Duration _refreshEvery = Duration(seconds: 30);
   static const LatLng _fallbackCenter = LatLng(19.70078, -101.18443);
   static const double _zoomDefault = 13.5;
   static const double _zoomFocus = 16.5;

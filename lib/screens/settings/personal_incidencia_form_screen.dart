@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../services/auth_service.dart';
 import '../../services/settings_personal_service.dart';
@@ -293,7 +293,7 @@ class _PersonalIncidenciaFormScreenState
                   title: 'Incidencia',
                   children: [
                     DropdownButtonFormField<String>(
-                      value: _tipo,
+                      initialValue: _tipo,
                       isExpanded: true,
                       decoration: _dec('Tipo'),
                       items: SettingsPersonalService.incidenciaTipos

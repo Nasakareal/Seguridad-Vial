@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/routes.dart';
 import '../../services/auth_service.dart';
@@ -316,7 +316,7 @@ class _SettingsUsersScreenState extends State<SettingsUsersScreen> {
         border: Border.all(color: Colors.grey.shade200),
       ),
       child: DropdownButtonFormField<int?>(
-        value: safeValue,
+        initialValue: safeValue,
         isExpanded: true,
         decoration: InputDecoration(
           labelText: 'Unidad',

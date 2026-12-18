@@ -202,10 +202,12 @@ class GruasExcelService {
     );
     await file.writeAsBytes(bytes, flush: true);
 
-    await Share.shareXFiles(
-      <XFile>[XFile(file.path, mimeType: _mimeType)],
-      subject: 'Servicios de grúa: $gruaNombre',
-      text: 'Servicios de $gruaNombre. $periodo.',
+    await SharePlus.instance.share(
+      ShareParams(
+        files: <XFile>[XFile(file.path, mimeType: _mimeType)],
+        subject: 'Servicios de grúa: $gruaNombre',
+        text: 'Servicios de $gruaNombre. $periodo.',
+      ),
     );
   }
 

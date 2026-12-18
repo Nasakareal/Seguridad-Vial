@@ -4,7 +4,7 @@ import 'dart:typed_data';
 
 import 'package:file_saver/file_saver.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -312,9 +312,12 @@ class _EstadisticasActividadesHomeScreenState
           context,
         ).showSnackBar(SnackBar(content: Text(msg)));
 
-        await Share.shareXFiles([
-          XFile(file.path, mimeType: 'text/csv'),
-        ], text: 'Export CSV de actividades');
+        await SharePlus.instance.share(
+          ShareParams(
+            files: [XFile(file.path, mimeType: 'text/csv')],
+            text: 'Export CSV de actividades',
+          ),
+        );
       } catch (e) {
         if (!mounted) return;
         ScaffoldMessenger.of(
@@ -909,9 +912,12 @@ class _EstadisticasActividadesHomeScreenState
         ),
       );
 
-      await Share.shareXFiles([
-        XFile(file.path, mimeType: 'text/csv'),
-      ], text: 'Resumen por categoría de actividades');
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path, mimeType: 'text/csv')],
+          text: 'Resumen por categoría de actividades',
+        ),
+      );
     });
   }
 
@@ -943,7 +949,9 @@ class _EstadisticasActividadesHomeScreenState
               OutlinedButton.icon(
                 onPressed: categories.isEmpty || _busy
                     ? null
-                    : () => Share.share(_categorySummaryShareText()),
+                    : () => SharePlus.instance.share(
+                        ShareParams(text: _categorySummaryShareText()),
+                      ),
                 icon: const Icon(Icons.share_outlined),
                 label: const Text('Compartir'),
               ),
@@ -1277,7 +1285,7 @@ class _EstadisticasActividadesHomeScreenState
     required ValueChanged<String?> onChanged,
   }) {
     return DropdownButtonFormField<String>(
-      value: value,
+      initialValue: value,
       items: items,
       onChanged: onChanged,
       decoration: InputDecoration(
@@ -1289,7 +1297,7 @@ class _EstadisticasActividadesHomeScreenState
 
   Widget _unidadDropdown() {
     return DropdownButtonFormField<int?>(
-      value: _unidadId,
+      initialValue: _unidadId,
       isExpanded: true,
       decoration: const InputDecoration(
         labelText: 'Unidad',
@@ -1325,7 +1333,7 @@ class _EstadisticasActividadesHomeScreenState
 
   Widget _categoriaDropdown() {
     return DropdownButtonFormField<int?>(
-      value: _categoriaId,
+      initialValue: _categoriaId,
       isExpanded: true,
       decoration: const InputDecoration(
         labelText: 'Categoría',
@@ -1354,7 +1362,7 @@ class _EstadisticasActividadesHomeScreenState
 
   Widget _subcategoriaDropdown() {
     return DropdownButtonFormField<int?>(
-      value: _subcategoriaId,
+      initialValue: _subcategoriaId,
       isExpanded: true,
       decoration: const InputDecoration(
         labelText: 'Subcategoría',
@@ -1378,7 +1386,7 @@ class _EstadisticasActividadesHomeScreenState
 
   Widget _delegacionDropdown() {
     return DropdownButtonFormField<int?>(
-      value: _delegacionId,
+      initialValue: _delegacionId,
       isExpanded: true,
       decoration: const InputDecoration(
         labelText: 'Delegación',

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/routes.dart';
@@ -272,7 +272,7 @@ class _DirectorioRedApoyoScreenState extends State<DirectorioRedApoyoScreen> {
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<int?>(
-            value: safeRegionId,
+            initialValue: safeRegionId,
             isExpanded: true,
             decoration: InputDecoration(
               labelText: 'Region operativa',
@@ -303,7 +303,7 @@ class _DirectorioRedApoyoScreenState extends State<DirectorioRedApoyoScreen> {
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<int?>(
-            value: safeDelegacionId,
+            initialValue: safeDelegacionId,
             isExpanded: true,
             decoration: InputDecoration(
               labelText: 'Delegacion estatal',
@@ -337,7 +337,7 @@ class _DirectorioRedApoyoScreenState extends State<DirectorioRedApoyoScreen> {
             children: [
               Expanded(
                 child: DropdownButtonFormField<String>(
-                  value: _meta.nivelesGobierno.containsKey(_nivelGobierno)
+                  initialValue: _meta.nivelesGobierno.containsKey(_nivelGobierno)
                       ? _nivelGobierno
                       : '',
                   isExpanded: true,
@@ -372,7 +372,7 @@ class _DirectorioRedApoyoScreenState extends State<DirectorioRedApoyoScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: DropdownButtonFormField<String>(
-                  value: _meta.tiposApoyo.containsKey(_tipoApoyo)
+                  initialValue: _meta.tiposApoyo.containsKey(_tipoApoyo)
                       ? _tipoApoyo
                       : '',
                   isExpanded: true,

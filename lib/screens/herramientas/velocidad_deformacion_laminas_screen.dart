@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../services/auth_service.dart';
 import '../../services/tracking_service.dart';
@@ -470,7 +470,7 @@ class _VelocidadDeformacionLaminasScreenState
     required ValueChanged<String> onChanged,
   }) {
     return DropdownButtonFormField<String>(
-      value: value,
+      initialValue: value,
       isExpanded: true,
       decoration: InputDecoration(labelText: label, prefixIcon: Icon(icon)),
       items: options

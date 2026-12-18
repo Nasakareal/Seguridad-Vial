@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../models/archivo_siniestros/archivo_models.dart';
 import '../../../services/archivo_siniestros_service.dart';
 import 'widgets/archivo_ui.dart';
@@ -140,7 +140,7 @@ class _ArchivoLibroFormScreenState extends State<ArchivoLibroFormScreen> {
         ])),
         const SizedBox(height: 12),
         if (widget.libro == null) ArchivoSection(title: 'Ubicación de destino', child: Column(children: [
-          DropdownButtonFormField<int?>(value: _bloques.any((b) => b.id == _bloqueId) ? _bloqueId : null,
+          DropdownButtonFormField<int?>(initialValue: _bloques.any((b) => b.id == _bloqueId) ? _bloqueId : null,
             isExpanded: true,
             decoration: archivoInput('Bloque (opcional)'),
             items: [const DropdownMenuItem<int?>(value: null, child: Text('Asignar después')),

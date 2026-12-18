@@ -267,7 +267,7 @@ class ActividadShareService {
 
   static Future<void> _compartirSoloImagenes(List<XFile> archivos) async {
     if (archivos.isEmpty) return;
-    await Share.shareXFiles(archivos);
+    await SharePlus.instance.share(ShareParams(files: archivos));
   }
 
   static Future<List<XFile>> _descargarArchivosTemporales(

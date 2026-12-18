@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -555,7 +555,7 @@ class _DispositivoFormScreenState extends State<DispositivoFormScreen> {
       final currentValue = controller.text.trim();
 
       return DropdownButtonFormField<String>(
-        value: currentValue.isEmpty ? null : currentValue,
+        initialValue: currentValue.isEmpty ? null : currentValue,
         items: [
           DropdownMenuItem<String>(
             value: '',
@@ -691,8 +691,10 @@ class _DispositivoFormScreenState extends State<DispositivoFormScreen> {
       }
 
       final position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
-        timeLimit: const Duration(seconds: 12),
+        locationSettings: LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: const Duration(seconds: 12),
+        ),
       );
 
       if (!mounted) return;
@@ -1085,7 +1087,7 @@ class _DispositivoFormScreenState extends State<DispositivoFormScreen> {
                 child: Column(
                   children: [
                     DropdownButtonFormField<String>(
-                      value: widget.catalogo.nombre,
+                      initialValue: widget.catalogo.nombre,
                       items: [
                         DropdownMenuItem<String>(
                           value: widget.catalogo.nombre,
@@ -1396,8 +1398,7 @@ class _DispositivoFormScreenState extends State<DispositivoFormScreen> {
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
                           itemCount: _fotos.length,
-                          separatorBuilder: (_, __) =>
-                              const SizedBox(width: 10),
+                          separatorBuilder: (_, _) => const SizedBox(width: 10),
                           itemBuilder: (context, index) {
                             final foto = _fotos[index];
                             return Stack(

@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:seguridad_vial_app/app/routes.dart';
 
@@ -1035,7 +1035,7 @@ class _AccidentesScreenState extends State<AccidentesScreen>
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
-            value: _estadoFiltro,
+            initialValue: _estadoFiltro,
             isExpanded: true,
             decoration: InputDecoration(
               labelText: 'Estado',
@@ -1111,7 +1111,7 @@ class _AccidentesScreenState extends State<AccidentesScreen>
           if (_unidadFiltroId == AuthService.unidadDelegacionesId) ...[
             const SizedBox(height: 12),
             DropdownButtonFormField<int?>(
-              value: delegacionValue,
+              initialValue: delegacionValue,
               isExpanded: true,
               decoration: InputDecoration(
                 labelText: 'Delegación',

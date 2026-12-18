@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 
 import '../core/globals.dart';
@@ -33,7 +33,7 @@ class _SeguridadVialAppState extends State<SeguridadVialApp> {
   void initState() {
     super.initState();
     AuthSessionEvents.notifier.addListener(_handleSessionEvent);
-    _sessionRefreshTimer = Timer.periodic(const Duration(minutes: 1), (_) {
+    _sessionRefreshTimer = Timer.periodic(const Duration(minutes: 15), (_) {
       unawaited(AuthService.refreshSessionContext());
     });
   }

@@ -169,7 +169,7 @@ class LocalDraftAutosave with WidgetsBindingObserver {
     );
     _pendingWrite = write.then<void>(
       (_) {},
-      onError: (Object _, StackTrace __) {},
+      onError: (Object _, StackTrace _) {},
     );
     await write;
   }

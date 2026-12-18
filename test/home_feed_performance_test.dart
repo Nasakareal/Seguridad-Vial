@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seguridad_vial_app/models/feed_item.dart';
 import 'package:seguridad_vial_app/screens/home/widgets/feed_post_card.dart';

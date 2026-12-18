@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ReporteRoboSelector extends StatelessWidget {
   final bool? value;
@@ -46,7 +46,7 @@ class ReporteRoboSelector extends StatelessWidget {
           const SizedBox(height: 12),
           DropdownButtonFormField<bool>(
             key: const Key('reporte_robo_selector'),
-            value: value,
+            initialValue: value,
             decoration: const InputDecoration(
               labelText: 'Reporte de robo *',
               prefixIcon: Icon(Icons.gpp_maybe_rounded),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../services/thermal_printer_catalog_service.dart';
 import '../../services/thermal_printer_service.dart';

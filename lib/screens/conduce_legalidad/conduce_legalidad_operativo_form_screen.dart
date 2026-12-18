@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../core/coordinate_pair_parser.dart';
 import '../../core/municipios_michoacan.dart';
 import '../../models/conduce_legalidad.dart';
@@ -809,7 +809,7 @@ class _ConduceLegalidadOperativoFormScreenState
     return Column(
       children: [
         DropdownButtonFormField<int>(
-          value: _unidadId,
+          initialValue: _unidadId,
           isExpanded: true,
           decoration: const InputDecoration(
             labelText: 'Unidad responsable *',
@@ -831,7 +831,7 @@ class _ConduceLegalidadOperativoFormScreenState
         if (_unidadId == AuthService.unidadDelegacionesId) ...[
           const SizedBox(height: 12),
           DropdownButtonFormField<int>(
-            value: _delegacionId,
+            initialValue: _delegacionId,
             isExpanded: true,
             decoration: const InputDecoration(
               labelText: 'Delegación específica *',

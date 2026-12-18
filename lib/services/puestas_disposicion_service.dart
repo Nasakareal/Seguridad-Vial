@@ -169,7 +169,7 @@ class PuestasDisposicionService {
     String? motivo,
   }) async {
     final query = <String, dynamic>{
-      if (anio != null) 'anio': anio,
+      'anio': ?anio,
       if (unidadId != null && unidadId > 0) 'unidad_id': unidadId,
       if ((tipoPuesta ?? '').trim().isNotEmpty)
         'tipo_puesta': tipoPuesta!.trim(),

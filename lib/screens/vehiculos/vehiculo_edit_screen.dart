@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 
 import '../../services/auth_service.dart';
@@ -1015,7 +1015,7 @@ class _VehiculoEditScreenState extends State<VehiculoEditScreen> {
                 child: ListView(
                   children: [
                     DropdownButtonFormField<String>(
-                      value: _tipoGeneralSeleccionado,
+                      initialValue: _tipoGeneralSeleccionado,
                       decoration: const InputDecoration(
                         labelText: 'Tipo de Vehículo *',
                         prefixIcon: Icon(Icons.directions_car),
@@ -1043,7 +1043,7 @@ class _VehiculoEditScreenState extends State<VehiculoEditScreen> {
                     ),
                     const SizedBox(height: 10),
                     DropdownButtonFormField<String>(
-                      value: _tipoCarroceriaSeleccionada,
+                      initialValue: _tipoCarroceriaSeleccionada,
                       decoration: const InputDecoration(
                         labelText: 'Carrocería *',
                         prefixIcon: Icon(Icons.merge_type),
@@ -1119,7 +1119,7 @@ class _VehiculoEditScreenState extends State<VehiculoEditScreen> {
                     ),
                     const SizedBox(height: 10),
                     DropdownButtonFormField<String>(
-                      value: colorSeleccionado.isEmpty
+                      initialValue: colorSeleccionado.isEmpty
                           ? null
                           : colorSeleccionado,
                       decoration: const InputDecoration(
@@ -1189,7 +1189,7 @@ class _VehiculoEditScreenState extends State<VehiculoEditScreen> {
                     const SizedBox(height: 10),
                     DropdownButtonFormField<String>(
                       isExpanded: true,
-                      value: tipoServicioSeleccionado,
+                      initialValue: tipoServicioSeleccionado,
                       decoration: const InputDecoration(
                         labelText: 'Tipo de servicio de placa *',
                         prefixIcon: Icon(Icons.miscellaneous_services),
@@ -1218,7 +1218,7 @@ class _VehiculoEditScreenState extends State<VehiculoEditScreen> {
                     if (requiereEstadoPlacas) ...[
                       const SizedBox(height: 10),
                       DropdownButtonFormField<String>(
-                        value: _estadoPlacasSeleccionado,
+                        initialValue: _estadoPlacasSeleccionado,
                         decoration: const InputDecoration(
                           labelText: 'Estado de placas *',
                           prefixIcon: Icon(Icons.map),
@@ -1292,7 +1292,7 @@ class _VehiculoEditScreenState extends State<VehiculoEditScreen> {
                             title: Text('Cargando grúas...'),
                           )
                         : DropdownButtonFormField<int?>(
-                            value: _gruaIdExisteEnLista(_gruaIdSeleccionada)
+                            initialValue: _gruaIdExisteEnLista(_gruaIdSeleccionada)
                                 ? _gruaIdSeleccionada
                                 : null,
                             decoration: const InputDecoration(
@@ -1322,7 +1322,7 @@ class _VehiculoEditScreenState extends State<VehiculoEditScreen> {
                     _cargandoGruas
                         ? const SizedBox.shrink()
                         : DropdownButtonFormField<int?>(
-                            value:
+                            initialValue:
                                 _gruaIdExisteEnLista(
                                   _corralonGruaIdSeleccionada,
                                 )
@@ -1356,7 +1356,7 @@ class _VehiculoEditScreenState extends State<VehiculoEditScreen> {
                           ),
                     const SizedBox(height: 10),
                     DropdownButtonFormField<String>(
-                      value: aseguradoraSeleccionada,
+                      initialValue: aseguradoraSeleccionada,
                       decoration: const InputDecoration(
                         labelText: 'Aseguradora (opcional)',
                         prefixIcon: Icon(Icons.security),

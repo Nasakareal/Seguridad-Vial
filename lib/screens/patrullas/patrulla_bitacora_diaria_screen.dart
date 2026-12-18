@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../services/auth_service.dart';
 import '../../services/patrulla_servicio_service.dart';
@@ -166,7 +166,7 @@ class _PatrullaBitacoraDiariaScreenState
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
                         sliver: SliverList.separated(
                           itemCount: _items.length,
-                          separatorBuilder: (_, __) =>
+                          separatorBuilder: (_, _) =>
                               const SizedBox(height: 12),
                           itemBuilder: (_, index) =>
                               _DailyLogCard(item: _items[index]),
@@ -896,7 +896,7 @@ class _HandoffDetailsSheet extends StatelessWidget {
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: photos.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 10),
+                  separatorBuilder: (_, _) => const SizedBox(width: 10),
                   itemBuilder: (context, index) {
                     final photo = photos[index];
                     return _EvidencePhoto(
@@ -1088,12 +1088,12 @@ class _EvidencePhoto extends StatelessWidget {
                 width: 104,
                 fit: BoxFit.cover,
                 cacheWidth: 300,
-                errorBuilder: (_, __, ___) => Container(
+                errorBuilder: (_, _, _) => Container(
                   color: const Color(0xFFE2E8F0),
                   alignment: Alignment.center,
                   child: const Icon(Icons.broken_image_outlined),
                 ),
-                loadingBuilder: (_, __) => Container(
+                loadingBuilder: (_, _) => Container(
                   color: const Color(0xFFE2E8F0),
                   alignment: Alignment.center,
                   child: const SizedBox(

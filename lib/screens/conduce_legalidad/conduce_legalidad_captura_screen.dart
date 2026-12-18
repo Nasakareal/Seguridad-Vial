@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -772,7 +772,7 @@ class _ConduceLegalidadCapturaScreenState
   }
 
   List<ConduceLegalidadFundamento> get _fundamentosSeleccionados => [
-    if (_fundamento != null) _fundamento!,
+    ?_fundamento,
     ..._fundamentosAdicionales.whereType<ConduceLegalidadFundamento>(),
   ];
 
@@ -2384,7 +2384,7 @@ class _VehiculoModalState extends State<_VehiculoModal> {
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
-                      value: _tipoGeneralSeleccionado,
+                      initialValue: _tipoGeneralSeleccionado,
                       decoration: const InputDecoration(
                         labelText: 'Tipo de vehiculo *',
                         border: OutlineInputBorder(),
@@ -2419,7 +2419,7 @@ class _VehiculoModalState extends State<_VehiculoModal> {
                     ),
                     const SizedBox(height: 10),
                     DropdownButtonFormField<String>(
-                      value: _tipoCarroceriaSeleccionada,
+                      initialValue: _tipoCarroceriaSeleccionada,
                       decoration: const InputDecoration(
                         labelText: 'Carroceria *',
                         border: OutlineInputBorder(),
@@ -2498,7 +2498,7 @@ class _VehiculoModalState extends State<_VehiculoModal> {
                           ),
                     ),
                     DropdownButtonFormField<String>(
-                      value: colorSeleccionado.isEmpty
+                      initialValue: colorSeleccionado.isEmpty
                           ? null
                           : colorSeleccionado,
                       decoration: const InputDecoration(
@@ -2540,7 +2540,7 @@ class _VehiculoModalState extends State<_VehiculoModal> {
                     ),
                     DropdownButtonFormField<String>(
                       isExpanded: true,
-                      value: tipoServicioSeleccionado,
+                      initialValue: tipoServicioSeleccionado,
                       decoration: const InputDecoration(
                         labelText: 'Tipo de servicio de placa *',
                         border: OutlineInputBorder(),
@@ -2570,7 +2570,7 @@ class _VehiculoModalState extends State<_VehiculoModal> {
                     if (requiereEstadoPlacas) ...[
                       const SizedBox(height: 10),
                       DropdownButtonFormField<String>(
-                        value: _estadoPlacasSeleccionado,
+                        initialValue: _estadoPlacasSeleccionado,
                         decoration: const InputDecoration(
                           labelText: 'Estado de placas *',
                           border: OutlineInputBorder(),
@@ -2701,7 +2701,7 @@ class _VehiculoModalState extends State<_VehiculoModal> {
                             ),
                           )
                         : DropdownButtonFormField<int?>(
-                            value: _gruaIdSeleccionada,
+                            initialValue: _gruaIdSeleccionada,
                             isExpanded: true,
                             decoration: const InputDecoration(
                               labelText: 'Grua (empresa)',
@@ -2736,7 +2736,7 @@ class _VehiculoModalState extends State<_VehiculoModal> {
                     _cargandoGruas
                         ? const SizedBox.shrink()
                         : DropdownButtonFormField<int?>(
-                            value: _corralonGruaIdSeleccionada,
+                            initialValue: _corralonGruaIdSeleccionada,
                             isExpanded: true,
                             decoration: InputDecoration(
                               labelText: widget.onlyMotorcycles
@@ -2784,7 +2784,7 @@ class _VehiculoModalState extends State<_VehiculoModal> {
                           ),
                     const SizedBox(height: 10),
                     DropdownButtonFormField<String>(
-                      value: aseguradoraSeleccionada.isEmpty
+                      initialValue: aseguradoraSeleccionada.isEmpty
                           ? null
                           : aseguradoraSeleccionada,
                       decoration: const InputDecoration(
@@ -3285,7 +3285,7 @@ class _PersonaModalState extends State<_PersonaModal> {
                   onChanged: (value) => setState(() => _nacionalidad = value),
                 ),
                 DropdownButtonFormField<String>(
-                  value: _sexo,
+                  initialValue: _sexo,
                   decoration: const InputDecoration(
                     labelText: 'Sexo',
                     border: OutlineInputBorder(),
@@ -3495,7 +3495,7 @@ class _PersonaModalState extends State<_PersonaModal> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: DropdownButtonFormField<String>(
-        value: value,
+        initialValue: value,
         isExpanded: true,
         decoration: InputDecoration(
           labelText: label,

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../core/vehiculos/estados_republica.dart';
@@ -386,7 +386,7 @@ class _DispositivoRelacionadoModalState
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
-            value: _vehiculoRol,
+            initialValue: _vehiculoRol,
             decoration: _dec('Rol', icon: Icons.flag),
             items: const [
               DropdownMenuItem(value: 'IMPACTADO', child: Text('Impactado')),
@@ -409,7 +409,7 @@ class _DispositivoRelacionadoModalState
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
-            value: _tipoGeneral,
+            initialValue: _tipoGeneral,
             decoration: _dec('Tipo de vehículo *', icon: Icons.directions_car),
             items: [
               const DropdownMenuItem<String>(
@@ -433,7 +433,7 @@ class _DispositivoRelacionadoModalState
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
-            value: _carroceria,
+            initialValue: _carroceria,
             decoration: _dec('Carrocería *', icon: Icons.merge_type),
             items: carrocerias.isEmpty
                 ? const [
@@ -487,7 +487,7 @@ class _DispositivoRelacionadoModalState
           if (tienePlacas) ...[
             const SizedBox(height: 10),
             DropdownButtonFormField<String>(
-              value: _estadoPlacas,
+              initialValue: _estadoPlacas,
               decoration: _dec('Estado de placas *', icon: Icons.map),
               items: [
                 const DropdownMenuItem<String>(
@@ -520,7 +520,7 @@ class _DispositivoRelacionadoModalState
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             isExpanded: true,
-            value: VehiculoFormService.tipoServicioPlacaValue(_tipoServicio),
+            initialValue: VehiculoFormService.tipoServicioPlacaValue(_tipoServicio),
             decoration: _dec(
               'Tipo de servicio de placa *',
               icon: Icons.miscellaneous_services,
@@ -599,7 +599,7 @@ class _DispositivoRelacionadoModalState
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
-            value: _personaTipo,
+            initialValue: _personaTipo,
             decoration: _dec('Participación', icon: Icons.flag),
             items: const [
               DropdownMenuItem(value: 'IMPACTADA', child: Text('Impactada')),
@@ -639,7 +639,7 @@ class _DispositivoRelacionadoModalState
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
-            value: _personaSexo,
+            initialValue: _personaSexo,
             decoration: _dec('Sexo', icon: Icons.wc),
             items: const [
               DropdownMenuItem(value: null, child: Text('-- Seleccione --')),

@@ -7,10 +7,15 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 
 import 'auth_service.dart';
+import 'fcm_registration_service.dart';
 
 class PushService {
   static bool _refreshListenerInstalled = false;
   static bool _registering = false;
+  static bool _suspended = false;
+
+  static int _registrationVersion = 0;
+
   static DateTime? _lastSuccessAt;
   static DateTime? _lastAttemptAt;
   static String? _lastSubmittedToken;
@@ -22,26 +27,35 @@ class PushService {
   }
 
   static Future<void> ensurePermissions() async {
-    if (!isSupportedPlatform) return;
+    if (!isSupportedPlatform || _suspended) return;
 
     try {
       final logged = await AuthService.isLoggedIn();
-      if (logged && await AuthService.shouldSuppressPushNotifications()) {
-        await _deleteFcmTokenSafely();
-        return;
-      }
-      if (logged && await AuthService.isVialidadesUrbanasNoWazeRole()) {
+
+      if (!logged) return;
+
+      if (await AuthService.shouldSuppressPushNotifications()) {
+        await _unregisterFidSafely();
         return;
       }
 
+      if (await AuthService.isVialidadesUrbanasNoWazeRole()) {
+        return;
+      }
+
+      if (_suspended) return;
+
       final messaging = FirebaseMessaging.instance;
+
       await messaging.setAutoInitEnabled(true);
+
       await messaging.requestPermission(
         alert: true,
         badge: true,
         sound: true,
         provisional: false,
       );
+
       await messaging.setForegroundNotificationPresentationOptions(
         alert: true,
         badge: true,
@@ -53,62 +67,102 @@ class PushService {
   static void listenTokenRefresh() {
     if (!isSupportedPlatform) return;
     if (_refreshListenerInstalled) return;
+
     _refreshListenerInstalled = true;
 
-    FirebaseMessaging.instance.onTokenRefresh.listen((_) async {
-      await registerDeviceToken(reason: 'token_refresh');
-    });
+    FcmRegistrationService.onRegistered.listen((fid) async {
+      await registerDeviceToken(reason: 'token_refresh', installationId: fid);
+    }, onError: (Object error) {});
   }
 
-  static Future<void> registerDeviceToken({String reason = 'manual'}) async {
+  static Future<void> registerDeviceToken({
+    String reason = 'manual',
+    String? installationId,
+  }) async {
     if (!isSupportedPlatform) return;
-    if (_registering) return;
+
+    if (reason == 'login') {
+      _suspended = false;
+    }
+
+    if (_suspended || _registering) return;
 
     final last = _lastSuccessAt;
-    if (last != null) {
+
+    if (last != null && reason != 'login' && installationId == null) {
       final diff = DateTime.now().difference(last);
+
       if (diff.inSeconds < 20) return;
     }
 
     _registering = true;
 
+    final registrationVersion = _registrationVersion;
+
     try {
       final logged = await AuthService.isLoggedIn();
+
       if (!logged) return;
 
       if (await AuthService.shouldSuppressPushNotifications()) {
-        await _deleteFcmTokenSafely();
+        await _unregisterFidSafely();
         return;
       }
 
-      if (await AuthService.isVialidadesUrbanasNoWazeRole()) return;
+      if (await AuthService.isVialidadesUrbanasNoWazeRole()) {
+        return;
+      }
 
       final apiToken = await AuthService.getToken();
+
       if (apiToken == null || apiToken.isEmpty) return;
 
+      final ownerKey = await AuthService.getSessionOwnerKey();
+
       await ensurePermissions();
+
+      if (_suspended || registrationVersion != _registrationVersion) {
+        return;
+      }
 
       final maxWait = !kIsWeb && (Platform.isIOS || Platform.isMacOS)
           ? const Duration(seconds: 15)
           : const Duration(seconds: 6);
-      final fcm = await _getFcmTokenSafely(maxWait: maxWait);
-      if (fcm == null || fcm.isEmpty) return;
-      final ownerKey = await AuthService.getSessionOwnerKey();
+
+      final fid = installationId ?? await _getFidSafely(maxWait: maxWait);
+
+      if (fid == null || fid.isEmpty) return;
 
       final lastAttempt = _lastAttemptAt;
+
       if (lastAttempt != null &&
-          _lastSubmittedToken == fcm &&
+          _lastSubmittedToken == fid &&
           _lastSubmittedOwnerKey == ownerKey &&
           DateTime.now().difference(lastAttempt).inMinutes < 10) {
         return;
       }
 
+      final currentToken = await AuthService.getToken();
+      final currentOwner = await AuthService.getSessionOwnerKey();
+
+      if (currentToken != apiToken ||
+          currentOwner != ownerKey ||
+          _suspended ||
+          registrationVersion != _registrationVersion) {
+        return;
+      }
+
       _lastAttemptAt = DateTime.now();
-      _lastSubmittedToken = fcm;
+      _lastSubmittedToken = fid;
       _lastSubmittedOwnerKey = ownerKey;
 
       final uri = Uri.parse('${AuthService.baseUrl}/device-tokens');
+
       final mobileSession = await AuthService.mobileSessionPayload();
+
+      if (_suspended || registrationVersion != _registrationVersion) {
+        return;
+      }
 
       final resp = await http
           .post(
@@ -119,28 +173,33 @@ class PushService {
               'Content-Type': 'application/json',
             },
             body: jsonEncode({
-              'token': fcm,
+              ...mobileSession,
+              'token': fid,
+              'target_type': 'fid',
               'platform': _platform(),
               'reason': reason,
-              ...mobileSession,
             }),
           )
           .timeout(const Duration(seconds: 8));
 
-      if (resp.statusCode >= 200 && resp.statusCode < 300) {
-        _lastSuccessAt = DateTime.now();
+      if (_suspended || registrationVersion != _registrationVersion) {
         return;
       }
 
-      final body = resp.body.toLowerCase();
-      if (body.contains('device_tokens_token_unique') ||
-          body.contains('duplicate entry')) {
+      if (resp.statusCode >= 200 && resp.statusCode < 300) {
         _lastSuccessAt = DateTime.now();
       }
     } catch (_) {
     } finally {
       _registering = false;
     }
+  }
+
+  static Future<void> unregisterDeviceToken() async {
+    _suspended = true;
+    _registrationVersion++;
+
+    await _unregisterFidSafely();
   }
 
   static String _platform() {
@@ -153,7 +212,7 @@ class PushService {
     return 'unknown';
   }
 
-  static Future<void> _deleteFcmTokenSafely() async {
+  static Future<void> _unregisterFidSafely() async {
     if (!isSupportedPlatform) return;
 
     try {
@@ -161,45 +220,57 @@ class PushService {
     } catch (_) {}
 
     try {
-      await FirebaseMessaging.instance.deleteToken();
-      _lastSuccessAt = null;
-      _lastAttemptAt = null;
-      _lastSubmittedToken = null;
-      _lastSubmittedOwnerKey = null;
+      await FirebaseMessaging.instance.unregister();
     } catch (_) {}
+
+    _lastSuccessAt = null;
+    _lastAttemptAt = null;
+    _lastSubmittedToken = null;
+    _lastSubmittedOwnerKey = null;
   }
 
-  static Future<String?> _getFcmTokenSafely({required Duration maxWait}) async {
+  static Future<String?> _getFidSafely({required Duration maxWait}) async {
     if (!isSupportedPlatform) return null;
 
     final messaging = FirebaseMessaging.instance;
-
     final start = DateTime.now();
     int i = 0;
 
     while (DateTime.now().difference(start) < maxWait) {
+      if (_suspended) return null;
+
       i++;
 
       try {
         if (!kIsWeb && (Platform.isIOS || Platform.isMacOS)) {
           try {
             final apns = await messaging.getAPNSToken();
+
             if (apns == null || apns.isEmpty) {
               await Future.delayed(Duration(milliseconds: 200 * i));
+
               continue;
             }
           } catch (_) {}
         }
 
-        final token = await messaging.getToken();
-        if (token != null && token.isNotEmpty) return token;
+        final remaining = maxWait - DateTime.now().difference(start);
+
+        if (remaining <= Duration.zero) return null;
+
+        final fid = await FcmRegistrationService.obtain(timeout: remaining);
+
+        if (fid != null && fid.isNotEmpty) return fid;
       } catch (e) {
         final s = e.toString();
+
         if (s.contains('apns-token-not-set') ||
             s.contains('APNS token has not been received')) {
           await Future.delayed(Duration(milliseconds: 200 * i));
+
           continue;
         }
+
         return null;
       }
 

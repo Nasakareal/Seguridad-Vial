@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../screens/accidentes/widgets/photo_block.dart';
 import '../../../screens/accidentes/widgets/photos_strip.dart';

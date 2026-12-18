@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -74,6 +74,7 @@ class _ArchivoDigitalizacionScreenState
       return;
     }
     final fileSize = file.lengthSync() ?? await file.length() ?? 0;
+    if (!mounted) return;
     if (fileSize > 7 * 1024 * 1024) {
       archivoToast(
         context,

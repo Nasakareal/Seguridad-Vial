@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../services/cultura_vial_audio_service.dart';
@@ -679,7 +679,7 @@ class _AcademiaVialScreenState extends State<AcademiaVialScreen> {
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
-                      value: _selectedTopic,
+                      initialValue: _selectedTopic,
                       decoration: const InputDecoration(
                         labelText: 'Tema',
                         border: OutlineInputBorder(),

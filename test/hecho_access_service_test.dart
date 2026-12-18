@@ -19,14 +19,14 @@ void main() {
   }) {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'auth_role': role,
-      if (roleId != null) 'auth_role_id': roleId,
+      'auth_role_id': ?roleId,
       'auth_unidad_id': AuthService.unidadDelegacionesId,
       'auth_delegacion_id': delegacionId,
       'auth_user_id': userId,
       'auth_user_payload': jsonEncode(<String, Object>{
         'id': userId,
         'role': <String, Object>{
-          if (roleId != null) 'id': roleId,
+          'id': ?roleId,
           'name': role,
         },
         'unidad_id': AuthService.unidadDelegacionesId,

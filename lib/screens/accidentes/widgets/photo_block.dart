@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../widgets/photo_viewer.dart';
 import '../../../widgets/safe_network_image.dart';
@@ -33,7 +33,7 @@ class PhotoBlock extends StatelessWidget {
                 child: SafeNetworkImage(
                   url,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
+                  errorBuilder: (_, _, _) => Container(
                     color: Colors.grey.shade200,
                     child: const Icon(Icons.broken_image),
                   ),

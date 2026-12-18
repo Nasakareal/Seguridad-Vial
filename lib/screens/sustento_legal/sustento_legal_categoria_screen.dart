@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'sustento_legal_data.dart';
 
 class SustentoLegalCategoriaScreen extends StatelessWidget {
@@ -40,7 +40,7 @@ class SustentoLegalCategoriaScreen extends StatelessWidget {
           : ListView.separated(
               padding: const EdgeInsets.all(16),
               itemCount: items.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, i) => _LegalCard(item: items[i]),
             ),
     );

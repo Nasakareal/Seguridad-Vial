@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -835,7 +835,7 @@ class _ActividadCreateScreenState extends State<ActividadCreateScreen> {
   bool get _usesInfraccionSelector => _isAlCorralon;
 
   List<ConduceLegalidadFundamento> get _fundamentosConduceSeleccionados => [
-    if (_fundamentoConduce != null) _fundamentoConduce!,
+    ?_fundamentoConduce,
     ..._fundamentosConduceAdicionales.whereType<ConduceLegalidadFundamento>(),
   ];
 
@@ -1707,7 +1707,7 @@ class _ActividadCreateScreenState extends State<ActividadCreateScreen> {
             const Text('Sin dispositivos disponibles para la fecha.')
           else ...[
             DropdownButtonFormField<int>(
-              value: safeValue,
+              initialValue: safeValue,
               isExpanded: true,
               items: [
                 const DropdownMenuItem<int>(
@@ -1843,7 +1843,7 @@ class _ActividadCreateScreenState extends State<ActividadCreateScreen> {
                   const SizedBox(height: 12),
                   DropdownButtonFormField<int>(
                     key: _categoriaFieldKey,
-                    value: _categoriaId,
+                    initialValue: _categoriaId,
                     items: [
                       const DropdownMenuItem<int>(
                         value: null,
@@ -1885,7 +1885,7 @@ class _ActividadCreateScreenState extends State<ActividadCreateScreen> {
                   const SizedBox(height: 12),
                   DropdownButtonFormField<int>(
                     key: _subcategoriaFieldKey,
-                    value: _subcategoriaId,
+                    initialValue: _subcategoriaId,
                     items: [
                       DropdownMenuItem<int>(
                         value: null,

@@ -42,7 +42,9 @@ class PdfDocumentService {
     );
 
     final file = await _writeTemporaryFile(bytes: bytes, fileName: cleanName);
-    await Share.shareXFiles([XFile(file.path)], text: shareText);
+    await SharePlus.instance.share(
+      ShareParams(files: [XFile(file.path)], text: shareText),
+    );
   }
 
   static Future<File> _downloadToTemporaryFile({

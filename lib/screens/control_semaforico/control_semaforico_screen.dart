@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../models/semaforo_priority.dart';
 import '../../services/biometric_auth_service.dart';
@@ -445,7 +445,7 @@ class _ControlSemaforicoScreenState extends State<ControlSemaforicoScreen> {
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<SemaforoNode>(
-            value: selectedNode,
+            initialValue: selectedNode,
             isExpanded: true,
             decoration: const InputDecoration(
               labelText: 'Crucero registrado',
@@ -492,7 +492,7 @@ class _ControlSemaforicoScreenState extends State<ControlSemaforicoScreen> {
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<int>(
-            value: targetStage,
+            initialValue: targetStage,
             isExpanded: true,
             decoration: const InputDecoration(
               labelText: 'Movimiento que recibirá paso prioritario',

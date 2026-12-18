@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../services/dictamenes_service.dart';
 import '../../app/routes.dart';
@@ -219,7 +219,7 @@ class _DictamenesBusquedaScreenState extends State<DictamenesBusquedaScreen> {
 
           if (_anios.isNotEmpty)
             DropdownButtonFormField<int?>(
-              value: _anio,
+              initialValue: _anio,
               items: [
                 const DropdownMenuItem<int?>(
                   value: null,

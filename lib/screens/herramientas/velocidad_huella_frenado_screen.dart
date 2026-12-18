@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../services/auth_service.dart';
 import '../../services/tracking_service.dart';
@@ -168,7 +168,7 @@ class _VelocidadHuellaFrenadoScreenState
                   ),
                   const SizedBox(height: 14),
                   DropdownButtonFormField<String>(
-                    value: _surfaceId,
+                    initialValue: _surfaceId,
                     isExpanded: true,
                     decoration: const InputDecoration(
                       labelText: 'Condición de la superficie',
@@ -218,7 +218,7 @@ class _VelocidadHuellaFrenadoScreenState
                   ),
                   const SizedBox(height: 14),
                   DropdownButtonFormField<EstadoLlantasFrenado>(
-                    value: _estadoLlantas,
+                    initialValue: _estadoLlantas,
                     isExpanded: true,
                     decoration: InputDecoration(
                       labelText: 'Estado de las llantas',
@@ -244,7 +244,7 @@ class _VelocidadHuellaFrenadoScreenState
                   ),
                   const SizedBox(height: 14),
                   DropdownButtonFormField<_AbsCondition>(
-                    value: _absCondition,
+                    initialValue: _absCondition,
                     isExpanded: true,
                     decoration: const InputDecoration(
                       labelText: '¿El vehículo tenía ABS?',
@@ -300,7 +300,7 @@ class _VelocidadHuellaFrenadoScreenState
                       const SizedBox(width: 12),
                       Expanded(
                         child: DropdownButtonFormField<PendienteFrenado>(
-                          value: _pendiente,
+                          initialValue: _pendiente,
                           isExpanded: true,
                           decoration: const InputDecoration(
                             labelText: 'Sentido',

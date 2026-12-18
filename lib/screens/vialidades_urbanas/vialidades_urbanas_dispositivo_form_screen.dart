@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../models/vialidades_urbanas_dispositivo.dart';
@@ -597,7 +597,7 @@ class _VialidadesUrbanasDispositivoFormScreenState
                                               height: 180,
                                               width: double.infinity,
                                               fit: BoxFit.cover,
-                                              errorBuilder: (_, __, ___) =>
+                                              errorBuilder: (_, _, _) =>
                                                   Container(
                                                     height: 180,
                                                     color: const Color(
@@ -699,7 +699,7 @@ class _VialidadesUrbanasDispositivoFormScreenState
                               child: ListView.separated(
                                 scrollDirection: Axis.horizontal,
                                 itemCount: _fotosNuevas.length,
-                                separatorBuilder: (_, __) =>
+                                separatorBuilder: (_, _) =>
                                     const SizedBox(width: 10),
                                 itemBuilder: (context, index) {
                                   final foto = _fotosNuevas[index];

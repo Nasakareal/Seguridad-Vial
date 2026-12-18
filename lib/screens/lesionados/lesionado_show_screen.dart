@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class LesionadoShowScreen extends StatelessWidget {
   const LesionadoShowScreen({super.key});

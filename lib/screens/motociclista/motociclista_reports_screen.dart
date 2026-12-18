@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/routes.dart';
 import '../../models/actividad.dart';
@@ -165,7 +165,7 @@ class _MotociclistaReportsScreenState extends State<MotociclistaReportsScreen>
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       itemCount: _items.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 10),
+      separatorBuilder: (_, _) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
         final item = _items[index];
         return _ReportTile(
@@ -328,7 +328,7 @@ class _Thumb extends StatelessWidget {
         width: 72,
         height: 72,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => Container(
+        errorBuilder: (_, _, _) => Container(
           width: 72,
           height: 72,
           color: const Color(0xFFEFF6FF),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'glass.dart';
 import 'safe_network_image.dart';
@@ -392,7 +392,7 @@ class _HeaderBadge extends StatelessWidget {
                   cacheDuration: const Duration(days: 7),
                   fit: BoxFit.cover,
                   filterQuality: FilterQuality.medium,
-                  errorBuilder: (_, __, ___) =>
+                  errorBuilder: (_, _, _) =>
                       _InitialsBadge(text: avatarText),
                 ),
               ),

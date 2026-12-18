@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -360,7 +360,7 @@ class _DelegacionesActividadesFisicasScreenState
                           physics: const AlwaysScrollableScrollPhysics(),
                           padding: const EdgeInsets.fromLTRB(14, 12, 14, 96),
                           itemCount: _items.length + (_loadingMore ? 1 : 0),
-                          separatorBuilder: (_, __) =>
+                          separatorBuilder: (_, _) =>
                               const SizedBox(height: 10),
                           itemBuilder: (context, index) {
                             if (index >= _items.length) {
@@ -478,7 +478,7 @@ class _FiltersPanel extends StatelessWidget {
                 SizedBox(
                   width: 220,
                   child: DropdownButtonFormField<String>(
-                    value: tipoFiltro,
+                    initialValue: tipoFiltro,
                     isExpanded: true,
                     decoration: const InputDecoration(
                       labelText: 'Tipo',
@@ -503,7 +503,7 @@ class _FiltersPanel extends StatelessWidget {
                 SizedBox(
                   width: 260,
                   child: DropdownButtonFormField<int>(
-                    value: delegacionFiltroId,
+                    initialValue: delegacionFiltroId,
                     isExpanded: true,
                     decoration: const InputDecoration(
                       labelText: 'Delegacion',
@@ -604,7 +604,7 @@ class _ActividadFisicaCard extends StatelessWidget {
                           : SafeNetworkImage(
                               fotoUrl,
                               fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => const Icon(
+                              errorBuilder: (_, _, _) => const Icon(
                                 Icons.broken_image_outlined,
                                 color: Color(0xFF64748B),
                               ),
@@ -927,7 +927,7 @@ class _ActividadFisicaCreateSheetState
                       ],
                       if (widget.canManage && widget.delegaciones.isNotEmpty)
                         DropdownButtonFormField<int>(
-                          value: _delegacionId,
+                          initialValue: _delegacionId,
                           isExpanded: true,
                           decoration: const InputDecoration(
                             labelText: 'Delegacion',
@@ -986,7 +986,7 @@ class _ActividadFisicaCreateSheetState
                         const SizedBox(height: 12),
                       ],
                       DropdownButtonFormField<String>(
-                        value: _tipoEjercicio,
+                        initialValue: _tipoEjercicio,
                         isExpanded: true,
                         decoration: const InputDecoration(
                           labelText: 'Tipo de ejercicio',

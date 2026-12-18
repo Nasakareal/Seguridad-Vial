@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/vial_question.dart';
 
@@ -57,7 +57,7 @@ class AcademyQuestionCard extends StatelessWidget {
                     child: Image.asset(
                       'assets/cultura_vial/academia/${question.illustration}.png',
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const Center(
+                      errorBuilder: (_, _, _) => const Center(
                         child: Icon(Icons.route_rounded, size: 72, color: Colors.white),
                       ),
                     ),

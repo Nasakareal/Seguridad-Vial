@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../models/archivo_siniestros/archivo_models.dart';
 import '../../../services/archivo_siniestros_service.dart';
@@ -88,7 +88,7 @@ class _ArchivoLibroDetalleScreenState extends State<ArchivoLibroDetalleScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               DropdownButtonFormField<int>(
-                value: _bloques.any((b) => b.id == blockId)
+                initialValue: _bloques.any((b) => b.id == blockId)
                     ? blockId
                     : _bloques.first.id,
                 isExpanded: true,
@@ -159,7 +159,7 @@ class _ArchivoLibroDetalleScreenState extends State<ArchivoLibroDetalleScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               DropdownButtonFormField<int>(
-                value: areaId,
+                initialValue: areaId,
                 isExpanded: true,
                 decoration: archivoInput('Área de destino'),
                 items: _areas

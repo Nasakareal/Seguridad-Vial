@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seguridad_vial_app/models/conduce_legalidad.dart';
 import 'package:seguridad_vial_app/screens/actividades/widgets/actividad_conduce_legalidad_panel.dart';
@@ -45,7 +45,7 @@ void main() {
             enabled: true,
             onRetry: () {},
             onPrincipalChanged: (_) {},
-            onAdicionalChanged: (_, __) {},
+            onAdicionalChanged: (_, _) {},
             onRemoveAdicional: (_) {},
             onAdd: () {},
           ),

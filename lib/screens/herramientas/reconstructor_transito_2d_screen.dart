@@ -6,7 +6,7 @@ import 'dart:ui' as ui;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:file_saver/file_saver.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -547,9 +547,11 @@ class _ReconstructorTransito2dScreenState
           ? 'Proyecto JSON guardado.'
           : 'Proyecto listo para compartir.',
     );
-    await Share.shareXFiles(<XFile>[
-      XFile(file.path, mimeType: 'application/json'),
-    ]);
+    await SharePlus.instance.share(
+      ShareParams(
+        files: <XFile>[XFile(file.path, mimeType: 'application/json')],
+      ),
+    );
   }
 
   Future<void> _importJson() async {
@@ -619,7 +621,9 @@ class _ReconstructorTransito2dScreenState
       final file = File('${directory.path}/$baseName.png');
       await file.writeAsBytes(bytes, flush: true);
       if (!mounted) return;
-      await Share.shareXFiles(<XFile>[XFile(file.path, mimeType: 'image/png')]);
+      await SharePlus.instance.share(
+        ShareParams(files: <XFile>[XFile(file.path, mimeType: 'image/png')]),
+      );
     } catch (error) {
       _message('No se pudo exportar la escena: $error');
     } finally {
@@ -694,7 +698,9 @@ class _ReconstructorTransito2dScreenState
       await file.writeAsBytes(bytes, flush: true);
       if (!mounted) return;
       _message('Animación completa exportada.');
-      await Share.shareXFiles(<XFile>[XFile(file.path, mimeType: 'image/gif')]);
+      await SharePlus.instance.share(
+        ShareParams(files: <XFile>[XFile(file.path, mimeType: 'image/gif')]),
+      );
     } catch (error) {
       _message('No se pudo exportar la animación: $error');
     } finally {
@@ -1825,7 +1831,7 @@ class _ReconstructorTransito2dScreenState
     Map<String, String> options,
     ValueChanged<String> changed,
   ) => DropdownButtonFormField<String>(
-    value: options.containsKey(value) ? value : options.keys.first,
+    initialValue: options.containsKey(value) ? value : options.keys.first,
     decoration: InputDecoration(
       labelText: label,
       border: const OutlineInputBorder(),

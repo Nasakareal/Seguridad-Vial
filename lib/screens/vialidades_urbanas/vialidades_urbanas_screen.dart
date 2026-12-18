@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/routes.dart';
 import '../../models/vialidades_urbanas_dispositivo.dart';
@@ -271,7 +271,7 @@ class _VialidadesUrbanasScreenState extends State<VialidadesUrbanasScreen>
                     height: 180,
                     width: double.infinity,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
+                    errorBuilder: (_, _, _) => Container(
                       height: 180,
                       color: const Color(0xFFE2E8F0),
                       alignment: Alignment.center,
@@ -455,7 +455,7 @@ class _VialidadesUrbanasScreenState extends State<VialidadesUrbanasScreen>
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<int?>(
-          value: _catalogoFiltroId,
+          initialValue: _catalogoFiltroId,
           items: <DropdownMenuItem<int?>>[
             const DropdownMenuItem<int?>(
               value: null,
@@ -715,7 +715,7 @@ class _DispositivoCard extends StatelessWidget {
                 width: double.infinity,
                 height: 160,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(
+                errorBuilder: (_, _, _) => Container(
                   height: 160,
                   color: const Color(0xFFE2E8F0),
                   alignment: Alignment.center,

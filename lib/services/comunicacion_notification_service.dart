@@ -6,6 +6,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../core/globals.dart';
 import 'comunicacion_sound_service.dart';
+import 'fcm_registration_service.dart';
 
 typedef RegistrarTokenCallback = Future<void> Function(String token);
 
@@ -194,7 +195,9 @@ class ComunicacionNotificationService {
     );
 
     if (_registrarToken != null) {
-      _tokenSubscription = _messaging.onTokenRefresh.listen((token) async {
+      _tokenSubscription = FcmRegistrationService.onRegistered.listen((
+        token,
+      ) async {
         _tokensController.add(token);
 
         final callback = _registrarToken;
@@ -225,13 +228,17 @@ class ComunicacionNotificationService {
   }
 
   Future<String?> obtenerToken() async {
-    return _messaging.getToken();
+    return FcmRegistrationService.obtain();
   }
 
   Future<void> sincronizarToken() async {
-    final token = await _messaging.getToken();
+    final token = await obtenerToken();
 
     if (token == null || token.trim().isEmpty) {
+      return;
+    }
+
+    if (_tokenSubscription != null) {
       return;
     }
 
@@ -245,7 +252,7 @@ class ComunicacionNotificationService {
   }
 
   Future<void> eliminarToken() async {
-    await _messaging.deleteToken();
+    await FcmRegistrationService.unregister();
   }
 
   ComunicacionPushEvento? consumirEventoInicial() {

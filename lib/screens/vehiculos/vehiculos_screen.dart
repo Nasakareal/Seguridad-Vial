@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 
@@ -254,7 +254,7 @@ class _VehiculosScreenState extends State<VehiculosScreen> {
                       child: SafeNetworkImage(
                         url,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => const Center(
+                        errorBuilder: (_, _, _) => const Center(
                           child: Text('No se pudo cargar la imagen'),
                         ),
                       ),
@@ -611,7 +611,7 @@ class _VehiculosScreenState extends State<VehiculosScreen> {
                             child: SafeNetworkImage(
                               currentUrl,
                               fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => const Center(
+                              errorBuilder: (_, _, _) => const Center(
                                 child: Text('No se pudo cargar la imagen'),
                               ),
                             ),

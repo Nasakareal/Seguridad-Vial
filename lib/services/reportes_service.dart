@@ -26,9 +26,12 @@ class ReporteHechoService {
     final tmpFile = File(tmpPath);
     await tmpFile.writeAsBytes(bytes, flush: true);
 
-    await Share.shareXFiles([
-      XFile(tmpFile.path),
-    ], text: 'Informe del hecho $hechoId');
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(tmpFile.path)],
+        text: 'Informe del hecho $hechoId',
+      ),
+    );
   }
 
   static Future<void> descargarYCompartirIphPuesta({
@@ -50,13 +53,18 @@ class ReporteHechoService {
     final tmpFile = File('${tmpDir.path}/$fileNameBase.docx');
     await tmpFile.writeAsBytes(bytes, flush: true);
 
-    await Share.shareXFiles([
-      XFile(
-        tmpFile.path,
-        mimeType:
-            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [
+          XFile(
+            tmpFile.path,
+            mimeType:
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+          ),
+        ],
+        text: 'IPH y puesta a disposición del hecho $hechoId',
       ),
-    ], text: 'IPH y puesta a disposición del hecho $hechoId');
+    );
   }
 
   static MimeType _mimeByExt(String ext) {

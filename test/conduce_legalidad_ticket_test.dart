@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seguridad_vial_app/models/conduce_legalidad.dart';
 import 'package:seguridad_vial_app/screens/conduce_legalidad/conduce_legalidad_boleta_screen.dart';
@@ -49,6 +49,32 @@ void main() {
     );
   });
 
+  test('genera la boleta completa como archivo PDF', () async {
+    final item = operativo('conduce_legalidad');
+    const captura = ConduceLegalidadCaptura(
+      id: 12,
+      operativoId: 11,
+      folio: 'CL-11-12',
+      fecha: '2026-12-17',
+      hora: '10:30:00',
+      lugar: 'Avenida Madero',
+      agenteNombre: 'María López',
+      canEdit: false,
+      vehiculos: <ConduceLegalidadVehiculo>[
+        ConduceLegalidadVehiculo(placas: 'ABC-123-A', marca: 'ITALIKA'),
+      ],
+      personas: <ConduceLegalidadPersona>[],
+    );
+
+    final bytes = await buildConduceLegalidadTicketPdf(
+      operativo: item,
+      captura: captura,
+    );
+
+    expect(bytes.length, greaterThan(1000));
+    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+  });
+
   testWidgets('la boleta muestra inventario y corralón con tamaño normal', (
     tester,
   ) async {
@@ -81,6 +107,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.byTooltip('Compartir boleta en PDF'), findsOneWidget);
     expect(find.text('NÚMERO DE INVENTARIO:'), findsOneWidget);
     expect(find.text('00042'), findsOneWidget);
     expect(find.text('CORRALÓN DE DESTINO:'), findsOneWidget);

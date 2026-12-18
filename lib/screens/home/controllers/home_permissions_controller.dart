@@ -66,7 +66,7 @@ class HomePermissionsController {
 
   void startSoftRefresh() {
     _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 60), (_) {
+    _timer = Timer.periodic(const Duration(minutes: 15), (_) {
       load();
     });
   }

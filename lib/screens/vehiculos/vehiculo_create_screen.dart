@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/routes.dart';
 import '../../core/vehiculos/marcas_vehiculo.dart';
@@ -948,7 +948,7 @@ class _VehiculoCreateScreenState extends State<VehiculoCreateScreen> {
               ),
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
-                value: _tipoGeneralSeleccionado,
+                initialValue: _tipoGeneralSeleccionado,
                 decoration: const InputDecoration(
                   labelText: 'Tipo de Vehículo *',
                   prefixIcon: Icon(Icons.directions_car),
@@ -977,7 +977,7 @@ class _VehiculoCreateScreenState extends State<VehiculoCreateScreen> {
               ),
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
-                value: _tipoCarroceriaSeleccionada,
+                initialValue: _tipoCarroceriaSeleccionada,
                 decoration: const InputDecoration(
                   labelText: 'Carrocería *',
                   prefixIcon: Icon(Icons.merge_type),
@@ -1053,7 +1053,7 @@ class _VehiculoCreateScreenState extends State<VehiculoCreateScreen> {
               ),
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
-                value: colorSeleccionado.isEmpty ? null : colorSeleccionado,
+                initialValue: colorSeleccionado.isEmpty ? null : colorSeleccionado,
                 decoration: const InputDecoration(
                   labelText: 'Color *',
                   prefixIcon: Icon(Icons.color_lens),
@@ -1127,7 +1127,7 @@ class _VehiculoCreateScreenState extends State<VehiculoCreateScreen> {
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
                 isExpanded: true,
-                value: tipoServicioSeleccionado,
+                initialValue: tipoServicioSeleccionado,
                 decoration: const InputDecoration(
                   labelText: 'Tipo de servicio de placa *',
                   prefixIcon: Icon(Icons.miscellaneous_services),
@@ -1155,7 +1155,7 @@ class _VehiculoCreateScreenState extends State<VehiculoCreateScreen> {
               if (requiereEstadoPlacas) ...[
                 const SizedBox(height: 10),
                 DropdownButtonFormField<String>(
-                  value: _estadoPlacasSeleccionado,
+                  initialValue: _estadoPlacasSeleccionado,
                   decoration: const InputDecoration(
                     labelText: 'Estado de placas *',
                     prefixIcon: Icon(Icons.map),
@@ -1229,7 +1229,7 @@ class _VehiculoCreateScreenState extends State<VehiculoCreateScreen> {
                       title: Text('Cargando grúas...'),
                     )
                   : DropdownButtonFormField<int?>(
-                      value: _gruaIdSeleccionada,
+                      initialValue: _gruaIdSeleccionada,
                       decoration: const InputDecoration(
                         labelText: 'Grúa (empresa)',
                         prefixIcon: Icon(Icons.local_shipping),
@@ -1259,7 +1259,7 @@ class _VehiculoCreateScreenState extends State<VehiculoCreateScreen> {
               _cargandoGruas
                   ? const SizedBox.shrink()
                   : DropdownButtonFormField<int?>(
-                      value: _corralonGruaIdSeleccionada,
+                      initialValue: _corralonGruaIdSeleccionada,
                       decoration: const InputDecoration(
                         labelText: 'Corralón (empresa)',
                         prefixIcon: Icon(Icons.warehouse),
@@ -1290,7 +1290,7 @@ class _VehiculoCreateScreenState extends State<VehiculoCreateScreen> {
                     ),
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
-                value: aseguradoraSeleccionada,
+                initialValue: aseguradoraSeleccionada,
                 decoration: const InputDecoration(
                   labelText: 'Aseguradora (opcional)',
                   prefixIcon: Icon(Icons.security),

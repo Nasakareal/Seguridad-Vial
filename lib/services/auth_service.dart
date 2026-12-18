@@ -2054,6 +2054,8 @@ class AuthService {
   }
 
   static Future<void> _clearLocalSession({bool notifySignedOut = false}) async {
+    await PushService.unregisterDeviceToken();
+
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_tokenKey);
     await prefs.remove(_roleKey);

@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -516,7 +516,7 @@ class _VialidadesUrbanasCreateScreenState
                       child: Column(
                         children: [
                           DropdownButtonFormField<int>(
-                            value: _catalogoId,
+                            initialValue: _catalogoId,
                             items: _catalogos
                                 .map(
                                   (catalogo) => DropdownMenuItem<int>(
@@ -797,7 +797,7 @@ class _VialidadesUrbanasCreateScreenState
                               child: ListView.separated(
                                 scrollDirection: Axis.horizontal,
                                 itemCount: _fotos.length,
-                                separatorBuilder: (_, __) =>
+                                separatorBuilder: (_, _) =>
                                     const SizedBox(width: 10),
                                 itemBuilder: (context, index) {
                                   final foto = _fotos[index];

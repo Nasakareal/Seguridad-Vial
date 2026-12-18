@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/municipios_michoacan.dart';
 
@@ -189,7 +189,7 @@ class _MunicipioPickerSheetState extends State<_MunicipioPickerSheet> {
                     ? const Center(child: Text('Sin coincidencias.'))
                     : ListView.separated(
                         itemCount: _matches.length,
-                        separatorBuilder: (_, __) =>
+                        separatorBuilder: (_, _) =>
                             Divider(height: 1, color: Colors.grey.shade200),
                         itemBuilder: (context, index) {
                           final option = _matches[index];

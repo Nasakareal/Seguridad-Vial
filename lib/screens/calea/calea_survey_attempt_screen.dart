@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../services/calea_survey_service.dart';
 
 class CaleaSurveyAttemptScreen extends StatefulWidget {
@@ -396,21 +396,28 @@ class _CaleaSurveyAttemptScreenState extends State<CaleaSurveyAttemptScreen>
             ),
             const SizedBox(height: 12),
             if (type == 'opcion_unica')
-              ...(q['opciones'] as List? ?? const []).map((raw) {
-                final o = Map<String, dynamic>.from(raw as Map);
-                final oid = int.parse('${o['id']}');
-                return RadioListTile<int>(
-                  value: oid,
-                  groupValue: _answers[id] is int
-                      ? _answers[id] as int
-                      : int.tryParse('${_answers[id]}'),
-                  contentPadding: EdgeInsets.zero,
-                  title: Text('${o['texto']}'),
-                  onChanged: (v) {
-                    if (v != null) _save(id, v, type);
-                  },
-                );
-              })
+              RadioGroup<int>(
+                groupValue: _answers[id] is int
+                    ? _answers[id] as int
+                    : int.tryParse('${_answers[id]}'),
+                onChanged: (v) {
+                  if (v != null) _save(id, v, type);
+                },
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: (q['opciones'] as List? ?? const []).map<Widget>((
+                    raw,
+                  ) {
+                    final o = Map<String, dynamic>.from(raw as Map);
+                    final oid = int.parse('${o['id']}');
+                    return RadioListTile<int>(
+                      value: oid,
+                      contentPadding: EdgeInsets.zero,
+                      title: Text('${o['texto']}'),
+                    );
+                  }).toList(),
+                ),
+              )
             else
               TextField(
                 controller: _texts.putIfAbsent(

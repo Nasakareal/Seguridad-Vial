@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/routes.dart';
 import '../../models/vialidades_urbanas_dispositivo.dart';
@@ -248,7 +248,7 @@ class _VialidadesUrbanasDispositivoShowScreenState
               child: Image.network(
                 url,
                 fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) => Container(
+                errorBuilder: (_, _, _) => Container(
                   color: const Color(0xFFE2E8F0),
                   alignment: Alignment.center,
                   height: 220,
@@ -425,7 +425,7 @@ class _VialidadesUrbanasDispositivoShowScreenState
                                       width: double.infinity,
                                       height: double.infinity,
                                       fit: BoxFit.cover,
-                                      errorBuilder: (_, __, ___) => Container(
+                                      errorBuilder: (_, _, _) => Container(
                                         color: const Color(0xFFE2E8F0),
                                         alignment: Alignment.center,
                                         child: const Icon(

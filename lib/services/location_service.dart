@@ -49,8 +49,10 @@ class LocationService {
       final pos =
           positionOverride ??
           await Geolocator.getCurrentPosition(
-            desiredAccuracy: LocationAccuracy.bestForNavigation,
-            timeLimit: const Duration(seconds: 15),
+            locationSettings: LocationSettings(
+              accuracy: LocationAccuracy.bestForNavigation,
+              timeLimit: const Duration(seconds: 15),
+            ),
           );
 
       final acc = pos.accuracy.isFinite ? pos.accuracy : 9999.0;

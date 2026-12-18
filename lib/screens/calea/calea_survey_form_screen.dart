@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../services/calea_survey_service.dart';
 
 String foldCaleaSurveySearch(String value) {
@@ -280,7 +280,7 @@ class _CaleaSurveyFormScreenState extends State<CaleaSurveyFormScreen> {
                       children: [
                         Expanded(
                           child: DropdownButtonFormField<int>(
-                            value: _minutes,
+                            initialValue: _minutes,
                             decoration: const InputDecoration(
                               labelText: 'Tiempo límite',
                               border: OutlineInputBorder(),
@@ -300,7 +300,7 @@ class _CaleaSurveyFormScreenState extends State<CaleaSurveyFormScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: DropdownButtonFormField<int>(
-                            value: _passing,
+                            initialValue: _passing,
                             decoration: const InputDecoration(
                               labelText: 'Aprobación',
                               border: OutlineInputBorder(),
@@ -335,7 +335,7 @@ class _CaleaSurveyFormScreenState extends State<CaleaSurveyFormScreen> {
                   const SizedBox(height: 14),
                   _section('Asignación', Icons.groups_outlined, [
                     DropdownButtonFormField<String>(
-                      value: _assignment,
+                      initialValue: _assignment,
                       decoration: const InputDecoration(
                         labelText: 'Quién debe contestar',
                         border: OutlineInputBorder(),
@@ -361,7 +361,7 @@ class _CaleaSurveyFormScreenState extends State<CaleaSurveyFormScreen> {
                     if (_assignment == 'unidad') ...[
                       const SizedBox(height: 12),
                       DropdownButtonFormField<int>(
-                        value: _unitId,
+                        initialValue: _unitId,
                         decoration: const InputDecoration(
                           labelText: 'Unidad',
                           border: OutlineInputBorder(),
@@ -525,44 +525,49 @@ class _CaleaSurveyFormScreenState extends State<CaleaSurveyFormScreen> {
           'Marca la respuesta correcta:',
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
-        ...q.options.asMap().entries.map((entry) {
-          return Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Row(
-              children: [
-                Radio<int>(
-                  value: entry.key,
-                  groupValue: q.correct,
-                  onChanged: _questionsLocked
-                      ? null
-                      : (v) => setState(() => q.correct = v ?? 0),
-                ),
-                Expanded(
-                  child: TextFormField(
-                    controller: entry.value.text,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: InputDecoration(
-                      labelText: 'Opción ${entry.key + 1}',
-                      border: const OutlineInputBorder(),
+        RadioGroup<int>(
+          groupValue: q.correct,
+          onChanged: (v) {
+            if (!_questionsLocked) {
+              setState(() => q.correct = v ?? 0);
+            }
+          },
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: q.options.asMap().entries.map<Widget>((entry) {
+              return Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Row(
+                  children: [
+                    Radio<int>(value: entry.key, enabled: !_questionsLocked),
+                    Expanded(
+                      child: TextFormField(
+                        controller: entry.value.text,
+                        textCapitalization: TextCapitalization.sentences,
+                        decoration: InputDecoration(
+                          labelText: 'Opción ${entry.key + 1}',
+                          border: const OutlineInputBorder(),
+                        ),
+                        validator: _required,
+                      ),
                     ),
-                    validator: _required,
-                  ),
+                    if (!_questionsLocked && q.options.length > 2)
+                      IconButton(
+                        onPressed: () {
+                          setState(() {
+                            entry.value.dispose();
+                            q.options.removeAt(entry.key);
+                            if (q.correct >= q.options.length) q.correct = 0;
+                          });
+                        },
+                        icon: const Icon(Icons.remove_circle_outline),
+                      ),
+                  ],
                 ),
-                if (!_questionsLocked && q.options.length > 2)
-                  IconButton(
-                    onPressed: () {
-                      setState(() {
-                        entry.value.dispose();
-                        q.options.removeAt(entry.key);
-                        if (q.correct >= q.options.length) q.correct = 0;
-                      });
-                    },
-                    icon: const Icon(Icons.remove_circle_outline),
-                  ),
-              ],
-            ),
-          );
-        }),
+              );
+            }).toList(),
+          ),
+        ),
         OutlinedButton.icon(
           onPressed: _questionsLocked
               ? null

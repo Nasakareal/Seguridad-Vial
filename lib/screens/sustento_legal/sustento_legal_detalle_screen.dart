@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'sustento_legal_data.dart';
 
 class SustentoLegalDetalleScreen extends StatelessWidget {

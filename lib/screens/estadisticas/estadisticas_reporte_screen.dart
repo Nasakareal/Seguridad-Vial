@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -144,15 +144,20 @@ class _EstadisticasReporteScreenState extends State<EstadisticasReporteScreen> {
       '${dir.path}/servicios_personal_fomento_${_date(_desde)}_${_date(_hasta)}.csv',
     );
     await file.writeAsString('\uFEFF$text', flush: true);
-    await Share.shareXFiles([
-      XFile(file.path, mimeType: 'text/csv'),
-    ], text: 'Servicios por personal de Fomento');
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(file.path, mimeType: 'text/csv')],
+        text: 'Servicios por personal de Fomento',
+      ),
+    );
   }
 
   Future<void> _shareServices() async {
     final text = _servicesExportText();
     if (text.isEmpty) return;
-    await Share.share(text, subject: 'Servicios por personal de Fomento');
+    await SharePlus.instance.share(
+      ShareParams(text: text, subject: 'Servicios por personal de Fomento'),
+    );
   }
 
   Future<void> _initialize() async {

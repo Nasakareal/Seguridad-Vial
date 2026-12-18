@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../services/patrulla_servicio_service.dart';
@@ -333,7 +333,7 @@ class _ReceiveTabState extends State<_ReceiveTab> {
                 child: Column(
                   children: [
                     DropdownButtonFormField<int>(
-                      value: _patrolId,
+                      initialValue: _patrolId,
                       decoration: const InputDecoration(
                         labelText: 'Patrulla disponible',
                         prefixIcon: Icon(Icons.directions_car_outlined),
@@ -963,7 +963,7 @@ class _HistoryTab extends StatelessWidget {
     return ListView.separated(
       padding: const EdgeInsets.all(16),
       itemCount: history.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 10),
+      separatorBuilder: (_, _) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
         final item = history[index];
         final patrol = _map(item['patrulla']);
@@ -1096,7 +1096,7 @@ class _HeroCard extends StatelessWidget {
             ],
           ),
         ),
-        if (trailing != null) trailing!,
+        ?trailing,
       ],
     ),
   );
@@ -1177,7 +1177,7 @@ class _StatusField extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 10),
     child: DropdownButtonFormField<String>(
-      value: status[field],
+      initialValue: status[field],
       decoration: InputDecoration(
         labelText: label,
         border: const OutlineInputBorder(),

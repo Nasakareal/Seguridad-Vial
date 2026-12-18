@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -995,7 +995,7 @@ class _LookupCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
-            value: LicenciaTipoCatalog.normalize(tipoCtrl.text),
+            initialValue: LicenciaTipoCatalog.normalize(tipoCtrl.text),
             isExpanded: true,
             decoration: const InputDecoration(
               labelText: 'Tipo de licencia',
@@ -1207,7 +1207,7 @@ class _DiscountActionCard extends StatelessWidget {
             )
           else ...[
             DropdownButtonFormField<int>(
-              value: infraccionId,
+              initialValue: infraccionId,
               isExpanded: true,
               decoration: const InputDecoration(
                 labelText: 'Penalización del catálogo',

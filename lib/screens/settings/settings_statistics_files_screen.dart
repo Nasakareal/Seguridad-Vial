@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -74,7 +74,9 @@ class _SettingsStatisticsFilesScreenState
 
       final result = await OpenFilex.open(savedFile.path);
       if (result.type != ResultType.done) {
-        await Share.shareXFiles([XFile(savedFile.path)], text: file.fileName);
+        await SharePlus.instance.share(
+          ShareParams(files: [XFile(savedFile.path)], text: file.fileName),
+        );
       }
     } catch (e) {
       if (!mounted) return;

@@ -1,5 +1,5 @@
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../app/routes.dart';
@@ -294,7 +294,7 @@ class _EstadisticasAseguramientosScreenState
         .where((id) => id > 0)
         .toSet();
     return DropdownButtonFormField<int?>(
-      value: ids.contains(value) ? value : null,
+      initialValue: ids.contains(value) ? value : null,
       isExpanded: true,
       decoration: InputDecoration(
         labelText: label,
@@ -442,7 +442,9 @@ class _EstadisticasAseguramientosScreenState
           SelectableText(text.isEmpty ? 'Sin datos para compartir.' : text),
           const SizedBox(height: 12),
           FilledButton.icon(
-            onPressed: text.isEmpty ? null : () => Share.share(text),
+            onPressed: text.isEmpty
+                ? null
+                : () => SharePlus.instance.share(ShareParams(text: text)),
             icon: const Icon(Icons.share),
             label: const Text('Compartir'),
           ),

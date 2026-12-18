@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/routes.dart';
 import '../../services/auth_service.dart';
@@ -260,7 +260,7 @@ class _PuestasDisposicionScreenState extends State<PuestasDisposicionScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     DropdownButtonFormField<String>(
-                      value: tipo,
+                      initialValue: tipo,
                       decoration: const InputDecoration(
                         labelText: 'Tipo',
                         border: OutlineInputBorder(),
@@ -274,7 +274,7 @@ class _PuestasDisposicionScreenState extends State<PuestasDisposicionScreen> {
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
-                      value: motivoOpcion,
+                      initialValue: motivoOpcion,
                       isExpanded: true,
                       decoration: const InputDecoration(
                         labelText: 'Motivo',
@@ -425,7 +425,7 @@ class _PuestasDisposicionScreenState extends State<PuestasDisposicionScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
                 sliver: SliverList.separated(
                   itemCount: items.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
+                  separatorBuilder: (_, _) => const SizedBox(height: 12),
                   itemBuilder: (context, index) => _itemCard(items[index]),
                 ),
               ),
@@ -459,7 +459,7 @@ class _PuestasDisposicionScreenState extends State<PuestasDisposicionScreen> {
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<int>(
-              value: _anio,
+              initialValue: _anio,
               decoration: const InputDecoration(
                 labelText: 'Año',
                 border: OutlineInputBorder(),
@@ -478,7 +478,7 @@ class _PuestasDisposicionScreenState extends State<PuestasDisposicionScreen> {
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<int?>(
-              value: _unidadId,
+              initialValue: _unidadId,
               isExpanded: true,
               decoration: const InputDecoration(
                 labelText: 'Unidad',
@@ -505,7 +505,7 @@ class _PuestasDisposicionScreenState extends State<PuestasDisposicionScreen> {
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String?>(
-              value: _tipoPuesta,
+              initialValue: _tipoPuesta,
               decoration: const InputDecoration(
                 labelText: 'Tipo',
                 border: OutlineInputBorder(),
@@ -524,7 +524,7 @@ class _PuestasDisposicionScreenState extends State<PuestasDisposicionScreen> {
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String?>(
-              value: _motivo,
+              initialValue: _motivo,
               isExpanded: true,
               decoration: const InputDecoration(
                 labelText: 'Motivo',

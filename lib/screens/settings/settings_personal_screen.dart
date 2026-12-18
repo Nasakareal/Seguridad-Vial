@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/routes.dart';
 import '../../services/auth_service.dart';
@@ -257,7 +257,7 @@ class _SettingsPersonalScreenState extends State<SettingsPersonalScreen> {
         border: Border.all(color: Colors.grey.shade200),
       ),
       child: DropdownButtonFormField<int?>(
-        value: safeValue,
+        initialValue: safeValue,
         isExpanded: true,
         decoration: InputDecoration(
           labelText: 'Unidad',
@@ -313,7 +313,7 @@ class _SettingsPersonalScreenState extends State<SettingsPersonalScreen> {
             width: 40,
             height: 40,
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => fallback(),
+            errorBuilder: (_, _, _) => fallback(),
             loadingBuilder: (context, progress) => fallback(),
           ),
         ),

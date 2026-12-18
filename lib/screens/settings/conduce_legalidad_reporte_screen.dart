@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -129,9 +129,12 @@ class _ConduceLegalidadReporteScreenState
       );
       final result = await OpenFilex.open(file.path);
       if (result.type != ResultType.done) {
-        await Share.shareXFiles([
-          XFile(file.path),
-        ], text: 'Vehículos de Conduce con Legalidad');
+        await SharePlus.instance.share(
+          ShareParams(
+            files: [XFile(file.path)],
+            text: 'Vehículos de Conduce con Legalidad',
+          ),
+        );
       }
     } catch (error) {
       if (!mounted) return;
@@ -426,7 +429,7 @@ class _ConduceLegalidadReporteScreenState
   }) {
     final safeValue = value != null && values.contains(value) ? value : null;
     return DropdownButtonFormField<String>(
-      value: safeValue,
+      initialValue: safeValue,
       isExpanded: true,
       decoration: InputDecoration(labelText: label),
       items: [

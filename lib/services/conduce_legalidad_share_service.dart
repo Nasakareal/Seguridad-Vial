@@ -38,9 +38,11 @@ class ConduceLegalidadShareService {
     }
 
     final texto = construirTotalesPorUsuario(operativo);
-    await Share.share(
-      texto,
-      subject: 'Totales por usuario · Operativo CL-${operativo.id}',
+    await SharePlus.instance.share(
+      ShareParams(
+        text: texto,
+        subject: 'Totales por usuario · Operativo CL-${operativo.id}',
+      ),
     );
   }
 
@@ -162,10 +164,12 @@ class ConduceLegalidadShareService {
       (archivo) => archivo.path.toLowerCase().endsWith('.docx'),
     );
     if (tieneDocumentos) {
-      await Share.shareXFiles(
-        archivos,
-        text: texto.isEmpty ? null : texto,
-        subject: payload.title,
+      await SharePlus.instance.share(
+        ShareParams(
+          files: archivos,
+          text: texto.isEmpty ? null : texto,
+          subject: payload.title,
+        ),
       );
       return;
     }
@@ -196,7 +200,7 @@ class ConduceLegalidadShareService {
 
   static Future<void> _compartirSoloImagenes(List<XFile> archivos) async {
     if (archivos.isEmpty) return;
-    await Share.shareXFiles(archivos);
+    await SharePlus.instance.share(ShareParams(files: archivos));
   }
 
   static String _toAbsoluteUrl(String pathOrUrl) {

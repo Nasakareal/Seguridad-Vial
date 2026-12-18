@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../models/feed_item.dart';
 import '../../../services/guardianes_camino_dispositivos_service.dart';
 import '../../../widgets/glass.dart';
@@ -197,7 +197,7 @@ class BigFeedImage extends StatelessWidget {
               loadingBuilder: (context, progress) => const Center(
                 child: CircularProgressIndicator(strokeWidth: 2),
               ),
-              errorBuilder: (_, __, ___) => Center(
+              errorBuilder: (_, _, _) => Center(
                 child: Icon(
                   Icons.broken_image,
                   color: Colors.grey.shade500,

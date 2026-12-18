@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../models/conduce_legalidad.dart';
 import '../../../core/vehiculos/vehiculo_taxonomia.dart';
@@ -106,7 +106,7 @@ class ActividadConduceLegalidadPanel extends StatelessWidget {
         const SizedBox(height: 12),
         if (showVehicleTypeFilter) ...[
           DropdownButtonFormField<String?>(
-            value: vehicleType,
+            initialValue: vehicleType,
             isExpanded: true,
             decoration: const InputDecoration(
               labelText: 'Tipo de vehículo',
@@ -400,7 +400,7 @@ class _FundamentoSearchSheetState extends State<_FundamentoSearchSheet> {
                     )
                   : ListView.separated(
                       itemCount: items.length,
-                      separatorBuilder: (_, __) => const Divider(height: 1),
+                      separatorBuilder: (_, _) => const Divider(height: 1),
                       itemBuilder: (context, index) {
                         final item = items[index];
                         return ListTile(

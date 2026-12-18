@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../services/auth_service.dart';
@@ -909,7 +909,7 @@ class _VehicleCard extends StatelessWidget {
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: photoEntries.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 2),
+                separatorBuilder: (_, _) => const SizedBox(width: 2),
                 itemBuilder: (context, index) {
                   final photo = photoEntries[index];
                   return SizedBox(
@@ -1105,7 +1105,7 @@ class _AuthenticatedPhoto extends StatelessWidget {
           fit: BoxFit.cover,
           width: double.infinity,
           height: double.infinity,
-          errorBuilder: (_, __, ___) => const ColoredBox(
+          errorBuilder: (_, _, _) => const ColoredBox(
             color: Color(0xffe7eef3),
             child: Center(child: Icon(Icons.broken_image_outlined, size: 36)),
           ),
@@ -1814,7 +1814,7 @@ class _GruaEntregaScreenState extends State<GruaEntregaScreen> {
                     _field(_telefono, 'Teléfono', required: false),
                     _field(_sierse, 'Folio de memoria SIERSE'),
                     DropdownButtonFormField<String>(
-                      value: _condicion,
+                      initialValue: _condicion,
                       decoration: const InputDecoration(
                         labelText: 'Condición al entregar',
                         border: OutlineInputBorder(),

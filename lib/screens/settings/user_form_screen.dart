@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../services/auth_service.dart';
@@ -405,7 +405,7 @@ class _UserFormScreenState extends State<UserFormScreen> {
     final safeValue = value != null && ids.contains(value) ? value : null;
 
     return DropdownButtonFormField<int>(
-      value: safeValue,
+      initialValue: safeValue,
       isExpanded: true,
       validator: required
           ? (value) => value == null ? 'Campo requerido' : null

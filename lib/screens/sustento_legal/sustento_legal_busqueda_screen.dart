@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'sustento_legal_data.dart';
 
 class SustentoLegalBusquedaScreen extends StatefulWidget {
@@ -95,7 +95,7 @@ class _SustentoLegalBusquedaScreenState
               Expanded(
                 child: ListView.separated(
                   itemCount: results.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 10),
+                  separatorBuilder: (_, _) => const SizedBox(height: 10),
                   itemBuilder: (context, i) {
                     final it = results[i];
                     return InkWell(

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/routes.dart';
 import '../../models/cultura_vial.dart';
@@ -422,7 +422,7 @@ class _CulturaVialSalaScreenState extends State<CulturaVialSalaScreen> {
                   width: 240,
                   height: 240,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
+                  errorBuilder: (_, _, _) => Container(
                     width: 240,
                     height: 240,
                     alignment: Alignment.center,

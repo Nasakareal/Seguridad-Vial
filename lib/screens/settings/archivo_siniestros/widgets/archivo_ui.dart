@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const archivoInk = Color(0xFF0F172A);
 const archivoTeal = Color(0xFF0F766E);

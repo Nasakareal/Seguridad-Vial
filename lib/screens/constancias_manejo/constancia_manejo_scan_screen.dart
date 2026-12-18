@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -1640,7 +1640,7 @@ class _ApplicantDataPanel extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
-            value: sexo,
+            initialValue: sexo,
             hint: const Text('Seleccione'),
             decoration: const InputDecoration(
               labelText: 'Sexo',
@@ -1703,7 +1703,7 @@ class _ApplicantDataPanel extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
-            value: tipoLicencia,
+            initialValue: tipoLicencia,
             hint: const Text('Seleccione'),
             decoration: const InputDecoration(
               labelText: 'Tipo de licencia',

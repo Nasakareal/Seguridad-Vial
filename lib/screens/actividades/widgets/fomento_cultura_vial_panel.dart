@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../../models/actividad_fomento.dart';
@@ -67,7 +67,7 @@ class FomentoCulturaVialPanel extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         DropdownButtonFormField<int>(
-          value: validProgramaId,
+          initialValue: validProgramaId,
           items: [
             DropdownMenuItem<int>(
               value: null,
@@ -134,7 +134,7 @@ class FomentoCulturaVialPanel extends StatelessWidget {
           children: [
             Expanded(
               child: DropdownButtonFormField<String>(
-                value: validNivel,
+                initialValue: validNivel,
                 items: [
                   const DropdownMenuItem<String>(
                     value: null,
@@ -157,7 +157,7 @@ class FomentoCulturaVialPanel extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: DropdownButtonFormField<String>(
-                value: validSector,
+                initialValue: validSector,
                 items: [
                   const DropdownMenuItem<String>(
                     value: null,

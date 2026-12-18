@@ -138,8 +138,8 @@ class PatrullaServicioService {
           Uri.parse('$_base/mi-servicio'),
           headers: await _headers(),
           body: jsonEncode(<String, dynamic>{
-            if (kilometraje != null) 'kilometraje': kilometraje,
-            if (nivelCombustible != null) 'nivel_combustible': nivelCombustible,
+            'kilometraje': ?kilometraje,
+            'nivel_combustible': ?nivelCombustible,
             if (observaciones != null) 'observaciones': observaciones.trim(),
           }),
         )

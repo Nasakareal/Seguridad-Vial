@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../services/cultura_vial_audio_service.dart';
 import '../widgets/game_ui.dart';
@@ -244,7 +244,7 @@ class _UnSegundoAntesScreenState extends State<UnSegundoAntesScreen>
               final wide = constraints.maxWidth >= 780;
               final visual = AnimatedBuilder(
                 animation: _sequence,
-                builder: (_, __) => _sceneView(scene, choice, _sequence.value),
+                builder: (_, _) => _sceneView(scene, choice, _sequence.value),
               );
               final panel = _decisionPanel(scene, choice);
               return Column(

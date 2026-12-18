@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../services/comunicacion_sound_service.dart';
 import '../../models/comunicacion_usuario.dart';
@@ -725,7 +725,7 @@ class _ComunicacionCreateScreenState extends State<ComunicacionCreateScreen> {
 
   Widget _selectorUnidad(ComunicacionCatalogos catalogos) {
     return DropdownButtonFormField<int>(
-      value: catalogos.unidades.any((item) => item.id == _unidadId)
+      initialValue: catalogos.unidades.any((item) => item.id == _unidadId)
           ? _unidadId
           : null,
       decoration: const InputDecoration(
@@ -752,7 +752,7 @@ class _ComunicacionCreateScreenState extends State<ComunicacionCreateScreen> {
 
   Widget _selectorTurno(ComunicacionCatalogos catalogos) {
     return DropdownButtonFormField<int>(
-      value: catalogos.turnos.any((item) => item.id == _turnoId)
+      initialValue: catalogos.turnos.any((item) => item.id == _turnoId)
           ? _turnoId
           : null,
       decoration: const InputDecoration(
@@ -779,7 +779,7 @@ class _ComunicacionCreateScreenState extends State<ComunicacionCreateScreen> {
 
   Widget _selectorRol(ComunicacionCatalogos catalogos) {
     return DropdownButtonFormField<int>(
-      value: catalogos.roles.any((item) => item.id == _roleId) ? _roleId : null,
+      initialValue: catalogos.roles.any((item) => item.id == _roleId) ? _roleId : null,
       decoration: const InputDecoration(
         labelText: 'Rol',
         prefixIcon: Icon(Icons.badge_outlined),
@@ -996,7 +996,7 @@ class _ComunicacionCreateScreenState extends State<ComunicacionCreateScreen> {
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: _imagenes.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (context, index) {
                   final imagen = _imagenes[index];
 
@@ -1235,7 +1235,7 @@ class _SelectorUsuarioSheetState extends State<SelectorUsuarioSheet> {
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(8, 0, 8, 20),
       itemCount: _usuarios.length,
-      separatorBuilder: (_, __) => const Divider(height: 1),
+      separatorBuilder: (_, _) => const Divider(height: 1),
       itemBuilder: (context, index) {
         final usuario = _usuarios[index];
 

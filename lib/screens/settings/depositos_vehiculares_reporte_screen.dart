@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -97,7 +97,9 @@ class _DepositosVehicularesReporteScreenState
   Future<void> _load({int? page, bool useApplied = false}) async {
     final requestId = ++_requestId;
     final targetPage = page ?? _page;
-    final filters = Map<String, dynamic>.of(useApplied ? _appliedFilters : _filters);
+    final filters = Map<String, dynamic>.of(
+      useApplied ? _appliedFilters : _filters,
+    );
     setState(() {
       _loading = true;
       _error = null;
@@ -143,9 +145,12 @@ class _DepositosVehicularesReporteScreenState
       );
       final result = await OpenFilex.open(file.path);
       if (result.type != ResultType.done) {
-        await Share.shareXFiles([
-          XFile(file.path),
-        ], text: 'Reporte general de depósitos vehiculares');
+        await SharePlus.instance.share(
+          ShareParams(
+            files: [XFile(file.path)],
+            text: 'Reporte general de depósitos vehiculares',
+          ),
+        );
       }
     } catch (error) {
       if (!mounted) return;
@@ -208,13 +213,19 @@ class _DepositosVehicularesReporteScreenState
         actions: [
           IconButton(
             tooltip: 'Actualizar',
-            onPressed: _loading ? null : () => _load(page: _page, useApplied: _data != null && _error == null),
+            onPressed: _loading
+                ? null
+                : () => _load(
+                    page: _page,
+                    useApplied: _data != null && _error == null,
+                  ),
             icon: const Icon(Icons.refresh),
           ),
         ],
       ),
       body: RefreshIndicator(
-        onRefresh: () => _load(page: _page, useApplied: _data != null && _error == null),
+        onRefresh: () =>
+            _load(page: _page, useApplied: _data != null && _error == null),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
@@ -229,7 +240,10 @@ class _DepositosVehicularesReporteScreenState
               _SummaryGrid(summary: _data!.summary),
               const Padding(
                 padding: EdgeInsets.only(top: 8),
-                child: Text('Sin liberación registrada no implica permanencia confirmada en el depósito.', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                child: Text(
+                  'Sin liberación registrada no implica permanencia confirmada en el depósito.',
+                  style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                ),
               ),
             ],
             const SizedBox(height: 12),
@@ -239,7 +253,10 @@ class _DepositosVehicularesReporteScreenState
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
                   'Periodo aplicado: ${_appliedFilters['desde']?.toString().isNotEmpty == true ? _appliedFilters['desde'] : 'Sin inicio'} — ${_appliedFilters['hasta']?.toString().isNotEmpty == true ? _appliedFilters['hasta'] : 'Sin fin'}',
-                  style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF64748B),
+                  ),
                 ),
               ),
             const SizedBox(height: 12),
@@ -350,11 +367,13 @@ class _DepositosVehicularesReporteScreenState
                     ),
                     const SizedBox(height: 10),
                     if (_dateField == 'ingreso') ...[
-                      Row(children: [
-                        Expanded(child: _timeInput('Hora desde', true)),
-                        const SizedBox(width: 10),
-                        Expanded(child: _timeInput('Hora hasta', false)),
-                      ]),
+                      Row(
+                        children: [
+                          Expanded(child: _timeInput('Hora desde', true)),
+                          const SizedBox(width: 10),
+                          Expanded(child: _timeInput('Hora hasta', false)),
+                        ],
+                      ),
                       const SizedBox(height: 10),
                     ],
                     _dropdownEntries('Unidad', _unitId, units, (value) {
@@ -364,12 +383,12 @@ class _DepositosVehicularesReporteScreenState
                     Row(
                       children: [
                         Expanded(
-                          child: _dropdown(
-                            'Origen',
-                            _origin,
-                            const ['CONDUCE CON LEGALIDAD', 'SINIESTROS', 'ACTIVIDADES', 'OTROS'],
-                            (value) => setState(() => _origin = value),
-                          ),
+                          child: _dropdown('Origen', _origin, const [
+                            'CONDUCE CON LEGALIDAD',
+                            'SINIESTROS',
+                            'ACTIVIDADES',
+                            'OTROS',
+                          ], (value) => setState(() => _origin = value)),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -506,7 +525,7 @@ class _DepositosVehicularesReporteScreenState
     final safeValue = value;
     return DropdownButtonFormField<String>(
       key: ValueKey('$label:$safeValue'),
-      value: safeValue,
+      initialValue: safeValue,
       isExpanded: true,
       decoration: InputDecoration(labelText: label),
       items: [
@@ -553,27 +572,56 @@ class _DepositosVehicularesReporteScreenState
       onPressed: () async {
         final picked = await showTimePicker(
           context: context,
-          initialTime: value ?? (from ? const TimeOfDay(hour: 0, minute: 0) : const TimeOfDay(hour: 23, minute: 59)),
+          initialTime:
+              value ??
+              (from
+                  ? const TimeOfDay(hour: 0, minute: 0)
+                  : const TimeOfDay(hour: 23, minute: 59)),
         );
         if (!mounted || picked == null) return;
-        setState(() { if (from) { _hourFrom = picked; } else { _hourTo = picked; } });
+        setState(() {
+          if (from) {
+            _hourFrom = picked;
+          } else {
+            _hourTo = picked;
+          }
+        });
       },
-      child: Row(children: [
-        Expanded(child: Text('$label: ${value == null ? 'Todas' : _time(value)}')),
-        if (value != null) IconButton(
-          visualDensity: VisualDensity.compact,
-          tooltip: 'Quitar hora',
-          onPressed: () => setState(() { if (from) { _hourFrom = null; } else { _hourTo = null; } }),
-          icon: const Icon(Icons.close, size: 16),
-        ),
-      ]),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text('$label: ${value == null ? 'Todas' : _time(value)}'),
+          ),
+          if (value != null)
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              tooltip: 'Quitar hora',
+              onPressed: () => setState(() {
+                if (from) {
+                  _hourFrom = null;
+                } else {
+                  _hourTo = null;
+                }
+              }),
+              icon: const Icon(Icons.close, size: 16),
+            ),
+        ],
+      ),
     );
   }
 
   Widget _buildViewSelector() => SegmentedButton<bool>(
     segments: const [
-      ButtonSegment(value: false, icon: Icon(Icons.view_agenda_outlined), label: Text('Tarjetas')),
-      ButtonSegment(value: true, icon: Icon(Icons.table_chart_outlined), label: Text('Vista Excel')),
+      ButtonSegment(
+        value: false,
+        icon: Icon(Icons.view_agenda_outlined),
+        label: Text('Tarjetas'),
+      ),
+      ButtonSegment(
+        value: true,
+        icon: Icon(Icons.table_chart_outlined),
+        label: Text('Vista Excel'),
+      ),
     ],
     selected: {_excelView},
     onSelectionChanged: (values) => setState(() => _excelView = values.first),
@@ -651,7 +699,11 @@ class _HeroCard extends StatelessWidget {
   final bool canDownload;
   final VoidCallback onDownload;
 
-  const _HeroCard({required this.downloading, required this.canDownload, required this.onDownload});
+  const _HeroCard({
+    required this.downloading,
+    required this.canDownload,
+    required this.onDownload,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -765,15 +817,15 @@ class _SummaryGrid extends StatelessWidget {
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(minHeight: 128),
                       child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        CircleAvatar(
-                          backgroundColor: item.$4.withValues(alpha: .12),
-                          foregroundColor: item.$4,
-                          child: Icon(item.$1),
-                        ),
-                        const SizedBox(height: 8),
-                        Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          CircleAvatar(
+                            backgroundColor: item.$4.withValues(alpha: .12),
+                            foregroundColor: item.$4,
+                            child: Icon(item.$1),
+                          ),
+                          const SizedBox(height: 8),
+                          Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
@@ -790,8 +842,8 @@ class _SummaryGrid extends StatelessWidget {
                                 ),
                               ),
                             ],
-                        ),
-                      ],
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -863,8 +915,18 @@ class _VehicleCard extends StatelessWidget {
                 ),
                 Chip(
                   visualDensity: VisualDensity.compact,
-                  backgroundColor: vehicle.released ? const Color(0xFFD1FAE5) : const Color(0xFFFEF3C7),
-                  label: Text(vehicle.released ? 'Liberado' : 'Sin liberación', style: TextStyle(color: vehicle.released ? const Color(0xFF065F46) : const Color(0xFF92400E), fontSize: 11)),
+                  backgroundColor: vehicle.released
+                      ? const Color(0xFFD1FAE5)
+                      : const Color(0xFFFEF3C7),
+                  label: Text(
+                    vehicle.released ? 'Liberado' : 'Sin liberación',
+                    style: TextStyle(
+                      color: vehicle.released
+                          ? const Color(0xFF065F46)
+                          : const Color(0xFF92400E),
+                      fontSize: 11,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -876,7 +938,7 @@ class _VehicleCard extends StatelessWidget {
             if (vehicle.releaseDate.isNotEmpty)
               _info(
                 Icons.logout,
-                'Egreso: ${_displayDateText(vehicle.releaseDate)}' + (vehicle.releaseFolio.isEmpty ? '' : ' · Folio ${vehicle.releaseFolio}'),
+                'Egreso: ${_displayDateText(vehicle.releaseDate)}${vehicle.releaseFolio.isEmpty ? '' : ' · Folio ${vehicle.releaseFolio}'}',
               ),
             _info(
               Icons.location_on_outlined,
@@ -887,13 +949,27 @@ class _VehicleCard extends StatelessWidget {
               vehicle.deposit.isEmpty ? 'Sin corralón' : vehicle.deposit,
             ),
             if (vehicle.folioApp.isNotEmpty)
-              _info(Icons.receipt_long_outlined, 'Folio / ID: ${vehicle.folioApp}'),
+              _info(
+                Icons.receipt_long_outlined,
+                'Folio / ID: ${vehicle.folioApp}',
+              ),
             if (vehicle.unitName.isNotEmpty)
               _info(Icons.apartment, vehicle.unitName),
             if (vehicle.conduct.isNotEmpty)
               _info(Icons.description_outlined, vehicle.conduct),
-            if ([vehicle.infringement, vehicle.article, vehicle.legalBasis].any((value) => value.isNotEmpty))
-              _info(Icons.gavel, [vehicle.infringement, vehicle.article, vehicle.legalBasis].where((value) => value.isNotEmpty).join(' · ')),
+            if ([
+              vehicle.infringement,
+              vehicle.article,
+              vehicle.legalBasis,
+            ].any((value) => value.isNotEmpty))
+              _info(
+                Icons.gavel,
+                [
+                  vehicle.infringement,
+                  vehicle.article,
+                  vehicle.legalBasis,
+                ].where((value) => value.isNotEmpty).join(' · '),
+              ),
             Wrap(
               spacing: 6,
               runSpacing: 6,
@@ -940,16 +1016,45 @@ class _ExcelTable extends StatelessWidget {
   const _ExcelTable({required this.page, required this.controller});
 
   static const _headers = [
-    'Núm.', 'Fecha de ingreso', 'Ticket CL / ID sistema', 'Inventario',
-    'Tipo', 'Marca / línea', 'Modelo / color', 'Placas / serie',
-    'Lugar de donde se retira', 'Origen', 'Tipo de conducta',
-    'Unidad', 'Corralón', 'Fecha de egreso', 'Estado',
-    'Infracción', 'Artículo', 'Fundamento legal',
+    'Núm.',
+    'Fecha de ingreso',
+    'Ticket CL / ID sistema',
+    'Inventario',
+    'Tipo',
+    'Marca / línea',
+    'Modelo / color',
+    'Placas / serie',
+    'Lugar de donde se retira',
+    'Origen',
+    'Tipo de conducta',
+    'Unidad',
+    'Corralón',
+    'Fecha de egreso',
+    'Estado',
+    'Infracción',
+    'Artículo',
+    'Fundamento legal',
   ];
 
   static const _widths = <double>[
-    56, 145, 150, 115, 130, 170, 145, 190, 240, 175, 180,
-    170, 185, 115, 200, 220, 155, 280,
+    56,
+    145,
+    150,
+    115,
+    130,
+    170,
+    145,
+    190,
+    240,
+    175,
+    180,
+    170,
+    185,
+    115,
+    200,
+    220,
+    155,
+    280,
   ];
 
   String _join(List<String> values) =>
@@ -967,7 +1072,9 @@ class _ExcelTable extends StatelessWidget {
     row.location,
     row.origin,
     row.conduct,
-    row.unitName.isNotEmpty ? row.unitName : (page.options.units[row.unitId] ?? row.unitId?.toString() ?? ''),
+    row.unitName.isNotEmpty
+        ? row.unitName
+        : (page.options.units[row.unitId] ?? row.unitId?.toString() ?? ''),
     row.deposit,
     _displayDateText(row.releaseDate),
     row.released ? 'LIBERADO' : 'SIN LIBERACIÓN REGISTRADA',
@@ -979,7 +1086,8 @@ class _ExcelTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rows = [
-      for (var i = 0; i < page.vehicles.length; i++) _values(page.vehicles[i], i),
+      for (var i = 0; i < page.vehicles.length; i++)
+        _values(page.vehicles[i], i),
     ];
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -994,7 +1102,12 @@ class _ExcelTable extends StatelessWidget {
               children: [
                 Icon(Icons.table_chart_outlined, color: Color(0xFF047857)),
                 SizedBox(width: 8),
-                Expanded(child: Text('Tabla de remolques · Desliza horizontalmente para ver las 18 columnas. La tabla muestra la página actual; el archivo Excel incluye todo el reporte filtrado.', style: TextStyle(color: Color(0xFF065F46), fontSize: 12))),
+                Expanded(
+                  child: Text(
+                    'Tabla de remolques · Desliza horizontalmente para ver las 18 columnas. La tabla muestra la página actual; el archivo Excel incluye todo el reporte filtrado.',
+                    style: TextStyle(color: Color(0xFF065F46), fontSize: 12),
+                  ),
+                ),
               ],
             ),
           ),
@@ -1011,40 +1124,66 @@ class _ExcelTable extends StatelessWidget {
                 child: SingleChildScrollView(
                   primary: false,
                   child: DataTable(
-                  headingRowColor: const WidgetStatePropertyAll(Color(0xFF0F766E)),
-                  headingTextStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12),
-                  headingRowHeight: 52,
-                  dataRowMinHeight: 48,
-                  dataRowMaxHeight: 76,
-                  horizontalMargin: 12,
-                  columnSpacing: 16,
-                  dividerThickness: 1,
-                  columns: [for (var i = 0; i < _headers.length; i++) DataColumn(label: SizedBox(width: _widths[i], child: Text(_headers[i], maxLines: 2)))],
-                  rows: [
-                    for (var i = 0; i < rows.length; i++)
-                      DataRow(
-                        color: WidgetStatePropertyAll(i.isEven ? Colors.white : const Color(0xFFF1F5F9)),
-                        cells: [
-                          for (var j = 0; j < rows[i].length; j++)
-                            DataCell(SizedBox(
-                              width: _widths[j],
-                              child: Tooltip(
-                                message: rows[i][j].isEmpty ? 'Sin dato' : rows[i][j],
-                                child: Text(
-                                  rows[i][j].isEmpty ? '—' : rows[i][j],
-                                  maxLines: 3,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: j == 14 ? FontWeight.w700 : FontWeight.normal,
-                                    color: j == 14 ? (page.vehicles[i].released ? const Color(0xFF047857) : const Color(0xFF92400E)) : const Color(0xFF334155),
+                    headingRowColor: const WidgetStatePropertyAll(
+                      Color(0xFF0F766E),
+                    ),
+                    headingTextStyle: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                    ),
+                    headingRowHeight: 52,
+                    dataRowMinHeight: 48,
+                    dataRowMaxHeight: 76,
+                    horizontalMargin: 12,
+                    columnSpacing: 16,
+                    dividerThickness: 1,
+                    columns: [
+                      for (var i = 0; i < _headers.length; i++)
+                        DataColumn(
+                          label: SizedBox(
+                            width: _widths[i],
+                            child: Text(_headers[i], maxLines: 2),
+                          ),
+                        ),
+                    ],
+                    rows: [
+                      for (var i = 0; i < rows.length; i++)
+                        DataRow(
+                          color: WidgetStatePropertyAll(
+                            i.isEven ? Colors.white : const Color(0xFFF1F5F9),
+                          ),
+                          cells: [
+                            for (var j = 0; j < rows[i].length; j++)
+                              DataCell(
+                                SizedBox(
+                                  width: _widths[j],
+                                  child: Tooltip(
+                                    message: rows[i][j].isEmpty
+                                        ? 'Sin dato'
+                                        : rows[i][j],
+                                    child: Text(
+                                      rows[i][j].isEmpty ? '—' : rows[i][j],
+                                      maxLines: 3,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: j == 14
+                                            ? FontWeight.w700
+                                            : FontWeight.normal,
+                                        color: j == 14
+                                            ? (page.vehicles[i].released
+                                                  ? const Color(0xFF047857)
+                                                  : const Color(0xFF92400E))
+                                            : const Color(0xFF334155),
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
-                            )),
-                        ],
-                      ),
-                  ],
+                          ],
+                        ),
+                    ],
                   ),
                 ),
               ),
@@ -1125,7 +1264,9 @@ String _displayDateText(String value, {bool includeTime = false}) {
   return '$day ${_time(TimeOfDay(hour: date.hour, minute: date.minute))}';
 }
 
-String _time(TimeOfDay? value) => value == null ? '' : '${value.hour.toString().padLeft(2, '0')}:${value.minute.toString().padLeft(2, '0')}';
+String _time(TimeOfDay? value) => value == null
+    ? ''
+    : '${value.hour.toString().padLeft(2, '0')}:${value.minute.toString().padLeft(2, '0')}';
 
 String _cleanError(Object error) =>
     error.toString().replaceFirst('Exception: ', '');

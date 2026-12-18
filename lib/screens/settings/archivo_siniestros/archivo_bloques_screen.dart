@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../models/archivo_siniestros/archivo_models.dart';
 import '../../../services/archivo_siniestros_service.dart';
 import 'widgets/archivo_ui.dart';
@@ -52,7 +52,7 @@ class _ArchivoBloquesScreenState extends State<ArchivoBloquesScreen> {
       builder: (context, local) => AlertDialog(
         title: const Text('Generar bloques faltantes'),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
-          DropdownButtonFormField<int>(value: id, isExpanded: true, decoration: archivoInput('Anaquel'),
+          DropdownButtonFormField<int>(initialValue: id, isExpanded: true, decoration: archivoInput('Anaquel'),
             items: _anaqueles.map((a) => DropdownMenuItem(value: a.id, child: Text(a.codigo))).toList(),
             onChanged: busy ? null : (v) { if (v != null) local(() => id = v); }),
           const SizedBox(height: 12),
@@ -119,7 +119,7 @@ class _ArchivoBloquesScreenState extends State<ArchivoBloquesScreen> {
         title: Text(item == null ? 'Nuevo bloque' : 'Editar bloque ${item.codigo}'),
         content: SizedBox(width: 430, child: SingleChildScrollView(child: Form(key: form, child: Column(
           mainAxisSize: MainAxisSize.min, children: [
-            DropdownButtonFormField<int>(value: id, isExpanded: true, decoration: archivoInput('Anaquel'),
+            DropdownButtonFormField<int>(initialValue: id, isExpanded: true, decoration: archivoInput('Anaquel'),
               items: _anaqueles.map((a) => DropdownMenuItem(value: a.id, child: Text(a.codigo))).toList(),
               onChanged: (v) { if (v != null) local(() => id = v); }),
             const SizedBox(height: 10),
@@ -137,7 +137,7 @@ class _ArchivoBloquesScreenState extends State<ArchivoBloquesScreen> {
             TextFormField(controller: capacidad, keyboardType: TextInputType.number, decoration: archivoInput('Capacidad de libros'),
               validator: (v) => (int.tryParse(v ?? '') ?? 0) < 1 ? 'Inválido' : null),
             const SizedBox(height: 10),
-            DropdownButtonFormField<String>(value: orden, decoration: archivoInput('Orden de la pila'),
+            DropdownButtonFormField<String>(initialValue: orden, decoration: archivoInput('Orden de la pila'),
               items: const [
                 DropdownMenuItem(value: 'arriba_abajo', child: Text('De arriba hacia abajo')),
                 DropdownMenuItem(value: 'abajo_arriba', child: Text('De abajo hacia arriba')),
@@ -183,7 +183,7 @@ class _ArchivoBloquesScreenState extends State<ArchivoBloquesScreen> {
         : _error != null && _data == null ? ArchivoError(error: _error!, retry: _load)
         : RefreshIndicator(onRefresh: () => _load(_page), child: ListView(
           padding: const EdgeInsets.all(14), children: [
-            DropdownButtonFormField<int?>(value: _anaquelId, isExpanded: true,
+            DropdownButtonFormField<int?>(initialValue: _anaquelId, isExpanded: true,
               decoration: archivoInput('Anaquel'),
               items: [const DropdownMenuItem<int?>(value: null, child: Text('Todos')),
                 ..._anaqueles.map((a) => DropdownMenuItem<int?>(value: a.id, child: Text(a.codigo)))],

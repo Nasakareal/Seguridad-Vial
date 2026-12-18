@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:audioplayers/audioplayers.dart';
@@ -42,8 +42,6 @@ class _ConversacionScreenState extends State<ConversacionScreen> {
   StreamSubscription<ComunicacionPushEvento>? _pushSubscription;
   StreamSubscription<PttHardwareEvent>? _pttSubscription;
 
-  Timer? _refreshTimer;
-
   late ComunicacionUsuario _usuario;
 
   List<Comunicacion> _mensajes = [];
@@ -69,11 +67,6 @@ class _ConversacionScreenState extends State<ConversacionScreen> {
     _pushSubscription = _notificationService.eventos.listen(_procesarPush);
     unawaited(_inicializarPtt());
 
-    _refreshTimer = Timer.periodic(const Duration(seconds: 12), (_) {
-      if (!_enviando && !_actualizando) {
-        _cargarConversacion(silencioso: true);
-      }
-    });
   }
 
   @override
@@ -83,7 +76,6 @@ class _ConversacionScreenState extends State<ConversacionScreen> {
     if (_grabandoPtt) {
       unawaited(PttService.cancelRecording());
     }
-    _refreshTimer?.cancel();
     _textoController.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -784,7 +776,7 @@ class _ConversacionScreenState extends State<ConversacionScreen> {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.only(left: 4, right: 4, bottom: 8),
         itemCount: _imagenesSeleccionadas.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           final archivo = _imagenesSeleccionadas[index];
 

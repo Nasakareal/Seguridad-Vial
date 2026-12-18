@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:seguridad_vial_app/app/routes.dart';
 
@@ -614,7 +614,7 @@ class _SeguimientoHechosScreenState extends State<SeguimientoHechosScreen>
           _buildPeriodoSelector(),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
-            value: _situacion,
+            initialValue: _situacion,
             decoration: const InputDecoration(
               labelText: 'Situación',
               prefixIcon: Icon(Icons.flag_outlined),
@@ -644,7 +644,7 @@ class _SeguimientoHechosScreenState extends State<SeguimientoHechosScreen>
           if (canFilterUnidad) ...[
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
-              value: _unidadFiltro,
+              initialValue: _unidadFiltro,
               decoration: const InputDecoration(
                 labelText: 'Unidad',
                 prefixIcon: Icon(Icons.apartment_outlined),
@@ -1330,7 +1330,7 @@ class _Thumb extends StatelessWidget {
           : SafeNetworkImage(
               url,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) =>
+              errorBuilder: (_, _, _) =>
                   Icon(Icons.image_not_supported_outlined, color: accent),
             ),
     );

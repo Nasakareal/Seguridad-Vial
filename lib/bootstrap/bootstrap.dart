@@ -5,7 +5,7 @@ import 'dart:ui';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/globals.dart';
 import '../core/platform_support.dart';
@@ -86,6 +86,7 @@ Future<bool> bootstrapApp({required void Function(String step) onStep}) async {
         foregroundTaskOptions: ForegroundTaskOptions(
           eventAction: ForegroundTaskEventAction.repeat(10000),
           autoRunOnBoot: true,
+          autoRunOnMyPackageReplaced: true,
           allowWakeLock: true,
           allowWifiLock: true,
         ),

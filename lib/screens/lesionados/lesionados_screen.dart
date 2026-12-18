@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 
 import '../../services/auth_service.dart';
@@ -262,7 +262,7 @@ class _LesionadosScreenState extends State<LesionadosScreen> {
             children: [
               Expanded(
                 child: DropdownButtonFormField<String>(
-                  value: _estado,
+                  initialValue: _estado,
                   isExpanded: true,
                   decoration: InputDecoration(
                     isDense: true,

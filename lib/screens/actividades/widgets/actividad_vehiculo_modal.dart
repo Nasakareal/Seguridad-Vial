@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/vehiculos/estados_republica.dart';
 import '../../../core/vehiculos/marcas_vehiculo.dart';
@@ -467,7 +467,7 @@ class _ActividadVehiculoModalState extends State<_ActividadVehiculoModal> {
     }
 
     return DropdownButtonFormField<int?>(
-      value: value,
+      initialValue: value,
       isExpanded: true,
       decoration: _dec(label, icon: icon),
       items: [
@@ -550,7 +550,7 @@ class _ActividadVehiculoModalState extends State<_ActividadVehiculoModal> {
               ),
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
-                value: _tipoGeneral,
+                initialValue: _tipoGeneral,
                 decoration: _dec(
                   'Tipo de vehículo *',
                   icon: Icons.directions_car,
@@ -578,7 +578,7 @@ class _ActividadVehiculoModalState extends State<_ActividadVehiculoModal> {
               ),
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
-                value: _carroceria,
+                initialValue: _carroceria,
                 decoration: _dec('Carrocería *', icon: Icons.merge_type),
                 items: carrocerias.isEmpty
                     ? const [
@@ -661,7 +661,7 @@ class _ActividadVehiculoModalState extends State<_ActividadVehiculoModal> {
               if (tienePlacas) ...[
                 const SizedBox(height: 10),
                 DropdownButtonFormField<String>(
-                  value: _estadoPlacas,
+                  initialValue: _estadoPlacas,
                   decoration: _dec('Estado de placas *', icon: Icons.map),
                   items: [
                     const DropdownMenuItem<String>(
@@ -699,7 +699,7 @@ class _ActividadVehiculoModalState extends State<_ActividadVehiculoModal> {
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
                 isExpanded: true,
-                value: VehiculoFormService.tipoServicioPlacaValue(
+                initialValue: VehiculoFormService.tipoServicioPlacaValue(
                   _tipoServicio,
                 ),
                 decoration: _dec(

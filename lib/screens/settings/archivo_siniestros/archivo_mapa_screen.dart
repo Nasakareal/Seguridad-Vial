@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../models/archivo_siniestros/archivo_models.dart';
 import '../../../services/archivo_siniestros_service.dart';
@@ -264,7 +264,7 @@ class _ArchivoMapaScreenState extends State<ArchivoMapaScreen> {
               Padding(
                 padding: const EdgeInsets.all(14),
                 child: DropdownButtonFormField<int>(
-                  value: _selectedArea,
+                  initialValue: _selectedArea,
                   isExpanded: true,
                   decoration: archivoInput('Área del archivo'),
                   items: _areas

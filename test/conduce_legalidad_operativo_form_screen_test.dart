@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -234,11 +234,11 @@ void _setSession({
   SharedPreferences.setMockInitialValues(<String, Object>{
     'auth_token': 'test-token',
     'auth_role': role,
-    if (roleId != null) 'auth_role_id': roleId,
+    'auth_role_id': ?roleId,
     'auth_unidad_id': unidadId,
     'auth_user_payload': jsonEncode(<String, Object>{
       'id': 300 + (roleId ?? 0),
-      'role': <String, Object>{if (roleId != null) 'id': roleId, 'name': role},
+      'role': <String, Object>{'id': ?roleId, 'name': role},
       'unidad_id': unidadId,
     }),
   });

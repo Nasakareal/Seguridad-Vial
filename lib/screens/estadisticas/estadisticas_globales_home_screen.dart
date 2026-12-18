@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:file_saver/file_saver.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -348,9 +348,12 @@ class _EstadisticasGlobalesHomeScreenState
         ).showSnackBar(SnackBar(content: Text(msg)));
 
         // 3) Abrir/compartir (así lo ves SIEMPRE)
-        await Share.shareXFiles([
-          XFile(file.path, mimeType: 'text/csv'),
-        ], text: 'Export CSV de hechos');
+        await SharePlus.instance.share(
+          ShareParams(
+            files: [XFile(file.path, mimeType: 'text/csv')],
+            text: 'Export CSV de hechos',
+          ),
+        );
       } catch (e) {
         if (!mounted) return;
         ScaffoldMessenger.of(
@@ -1037,7 +1040,7 @@ class _EstadisticasGlobalesHomeScreenState
     required ValueChanged<String?> onChanged,
   }) {
     return DropdownButtonFormField<String>(
-      value: value,
+      initialValue: value,
       items: items,
       onChanged: onChanged,
       decoration: InputDecoration(
@@ -1062,7 +1065,7 @@ class _EstadisticasGlobalesHomeScreenState
     }
 
     return DropdownButtonFormField<String>(
-      value: options.contains(value) ? value : '',
+      initialValue: options.contains(value) ? value : '',
       items: options.map((v) {
         final txt = v.isEmpty ? '(Todos)' : v;
         return DropdownMenuItem(
@@ -1086,7 +1089,7 @@ class _EstadisticasGlobalesHomeScreenState
     final selected = VehiculoTaxonomia.esTipoGeneral(_vehTipo) ? _vehTipo : '';
 
     return DropdownButtonFormField<String>(
-      value: selected,
+      initialValue: selected,
       items: options
           .map(
             (item) => DropdownMenuItem<String>(
@@ -1131,7 +1134,7 @@ class _EstadisticasGlobalesHomeScreenState
     }
 
     return DropdownButtonFormField<int>(
-      value: seen.contains(selected) ? selected : 0,
+      initialValue: seen.contains(selected) ? selected : 0,
       items: items,
       onChanged: !enabled
           ? null
@@ -1153,7 +1156,7 @@ class _EstadisticasGlobalesHomeScreenState
 
   Widget _origenHechosDropdown() {
     return DropdownButtonFormField<String>(
-      value: _origenHechos,
+      initialValue: _origenHechos,
       isExpanded: true,
       items: const [
         DropdownMenuItem(
@@ -1188,7 +1191,7 @@ class _EstadisticasGlobalesHomeScreenState
         : 0;
 
     return DropdownButtonFormField<int>(
-      value: value,
+      initialValue: value,
       items: const [
         DropdownMenuItem(value: 0, child: Text('(Todas)')),
         DropdownMenuItem(value: 1, child: Text('Siniestros')),

@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/hechos/hechos_catalogos.dart';
@@ -887,7 +887,7 @@ class _HechoFormState extends State<HechoForm> {
         DropdownButtonFormField<String>(
           key: const Key('hecho-unidad-select'),
           isExpanded: true,
-          value: selected,
+          initialValue: selected,
           decoration: _dec('Unidad *').copyWith(
             helperText: _loadingSiniestrosPatrols
                 ? 'Cargando números económicos…'
@@ -1210,7 +1210,7 @@ class _HechoFormState extends State<HechoForm> {
             DropdownButtonFormField<String>(
               isExpanded: true,
               decoration: _dec('Sector *'),
-              value: sectorValue,
+              initialValue: sectorValue,
               items: HechosCatalogos.sectoresUi
                   .map(
                     (v) => DropdownMenuItem(
@@ -1260,7 +1260,7 @@ class _HechoFormState extends State<HechoForm> {
           DropdownButtonFormField<String>(
             isExpanded: true,
             decoration: _dec('Tipo Hecho *'),
-            value: tipoHechoValue,
+            initialValue: tipoHechoValue,
             items: HechosCatalogos.tiposHecho
                 .map((v) => DropdownMenuItem(value: v, child: Text(v)))
                 .toList(),
@@ -1277,7 +1277,7 @@ class _HechoFormState extends State<HechoForm> {
           DropdownButtonFormField<String>(
             isExpanded: true,
             decoration: _dec('Superficie vía *'),
-            value: superficieViaValue,
+            initialValue: superficieViaValue,
             items: HechosCatalogos.superficiesViaUi
                 .map((v) => DropdownMenuItem(value: v, child: Text(v)))
                 .toList(),
@@ -1297,7 +1297,7 @@ class _HechoFormState extends State<HechoForm> {
                 child: DropdownButtonFormField<String>(
                   isExpanded: true,
                   decoration: _dec('Tiempo *'),
-                  value: tiempoValue,
+                  initialValue: tiempoValue,
                   items: HechosCatalogos.tiemposUi
                       .map(
                         (v) => DropdownMenuItem(
@@ -1320,7 +1320,7 @@ class _HechoFormState extends State<HechoForm> {
                 child: DropdownButtonFormField<String>(
                   isExpanded: true,
                   decoration: _dec('Clima *'),
-                  value: climaValue,
+                  initialValue: climaValue,
                   items: HechosCatalogos.climasUi
                       .map(
                         (v) => DropdownMenuItem(
@@ -1344,7 +1344,7 @@ class _HechoFormState extends State<HechoForm> {
           DropdownButtonFormField<String>(
             isExpanded: true,
             decoration: _dec('Condiciones *'),
-            value: condicionesValue,
+            initialValue: condicionesValue,
             items: HechosCatalogos.condicionesUi
                 .map(
                   (v) => DropdownMenuItem(
@@ -1366,7 +1366,7 @@ class _HechoFormState extends State<HechoForm> {
           DropdownButtonFormField<String>(
             isExpanded: true,
             decoration: _dec('Control tránsito *'),
-            value: controlTransitoValue,
+            initialValue: controlTransitoValue,
             items: HechosCatalogos.controlesTransitoUi
                 .map((v) => DropdownMenuItem(value: v, child: Text(v)))
                 .toList(),
@@ -1425,7 +1425,7 @@ class _HechoFormState extends State<HechoForm> {
           DropdownButtonFormField<String>(
             isExpanded: true,
             decoration: _dec('Causas *'),
-            value: causaValue,
+            initialValue: causaValue,
             items: HechosCatalogos.causasUi
                 .map((v) => DropdownMenuItem(value: v, child: Text(v)))
                 .toList(),
@@ -1442,7 +1442,7 @@ class _HechoFormState extends State<HechoForm> {
           DropdownButtonFormField<String>(
             isExpanded: true,
             decoration: _dec('Responsable *'),
-            value: responsableValue,
+            initialValue: responsableValue,
             items: HechosCatalogos.responsablesUi
                 .map((v) => DropdownMenuItem(value: v, child: Text(v)))
                 .toList(),
@@ -1459,7 +1459,7 @@ class _HechoFormState extends State<HechoForm> {
           DropdownButtonFormField<String>(
             isExpanded: true,
             decoration: _dec('Colisión camino *'),
-            value: colisionCaminoValue,
+            initialValue: colisionCaminoValue,
             items: HechosCatalogos.colisionCaminoUi
                 .map((v) => DropdownMenuItem(value: v, child: Text(v)))
                 .toList(),
@@ -1476,7 +1476,7 @@ class _HechoFormState extends State<HechoForm> {
           DropdownButtonFormField<String>(
             isExpanded: true,
             decoration: _dec('Situación *'),
-            value: situacionValue,
+            initialValue: situacionValue,
             items: situaciones
                 .map((v) => DropdownMenuItem(value: v, child: Text(v)))
                 .toList(),

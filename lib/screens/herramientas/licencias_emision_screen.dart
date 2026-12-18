@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../models/constancia_manejo.dart';
@@ -168,7 +168,7 @@ class _LicenciasEmisionScreenState extends State<LicenciasEmisionScreen> {
       child: ListView.separated(
         padding: const EdgeInsets.fromLTRB(14, 14, 14, 100),
         itemCount: _items.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 10),
+        separatorBuilder: (_, _) => const SizedBox(height: 10),
         itemBuilder: (context, index) {
           final item = _items[index];
           return Card(
@@ -453,7 +453,7 @@ class _LicenciaEmisionFormScreenState extends State<LicenciaEmisionFormScreen> {
                   () => _pickDate(_DateField.birth),
                 ),
                 DropdownButtonFormField<String>(
-                  value: _genero,
+                  initialValue: _genero,
                   decoration: const InputDecoration(
                     labelText: 'Género *',
                     border: OutlineInputBorder(),
@@ -524,7 +524,7 @@ class _LicenciaEmisionFormScreenState extends State<LicenciaEmisionFormScreen> {
                   'Número (opcional; se genera automáticamente)',
                 ),
                 DropdownButtonFormField<String>(
-                  value: _tipo,
+                  initialValue: _tipo,
                   decoration: const InputDecoration(
                     labelText: 'Tipo de licencia *',
                     border: OutlineInputBorder(),
@@ -554,7 +554,7 @@ class _LicenciaEmisionFormScreenState extends State<LicenciaEmisionFormScreen> {
                   () => _pickDate(_DateField.seniority),
                 ),
                 DropdownButtonFormField<String>(
-                  value: _sangre,
+                  initialValue: _sangre,
                   decoration: const InputDecoration(
                     labelText: 'Tipo de sangre *',
                     border: OutlineInputBorder(),
@@ -737,7 +737,7 @@ class _ConstanciaPickerDialogState extends State<_ConstanciaPickerDialog> {
                   : ListView.separated(
                       padding: const EdgeInsets.all(14),
                       itemCount: _items.length,
-                      separatorBuilder: (_, __) => const Divider(),
+                      separatorBuilder: (_, _) => const Divider(),
                       itemBuilder: (_, index) {
                         final item = _items[index];
                         return ListTile(
@@ -1136,7 +1136,7 @@ class _PhotoBox extends StatelessWidget {
       return Image.network(
         url,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => _placeholder(),
+        errorBuilder: (_, _, _) => _placeholder(),
       );
     }
     return _placeholder();

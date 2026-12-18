@@ -1,7 +1,7 @@
 name: seguridad_vial_app
 description: App móvil para captura de hechos y monitoreo de patrullas
 publish_to: 'none'
-version: 1.39.153+201
+version: 1.39.154+204
 
 environment:
   sdk: ">=3.8.0 <4.0.0"
@@ -23,6 +23,7 @@ dependencies:
   path: ^1.9.0
   open_filex: ^5.0.0
   file_saver: ^0.7.0
+  pdf: ^3.13.1
   share_plus: ^13.3.1
   url_launcher: ^6.3.0
   package_info_plus: ^10.2.2
@@ -46,6 +47,7 @@ dependencies:
   permission_handler: ^13.1.1
   flutter_blue_plus: ^2.3.12
   audioplayers: ^6.6.0
+  material_ui: ^1.14.0
 
 dev_dependencies:
   flutter_test:

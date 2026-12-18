@@ -59,7 +59,13 @@
             android:exported="false"
             android:foregroundServiceType="location"
             tools:targetApi="q" />
-        <meta-data android:name="flutterEmbedding" android:value="2" />
+        <meta-data
+            android:name="firebase_messaging_installation_id_enabled"
+            android:value="true" />
+
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
     </application>
     <queries>
         <intent>

@@ -432,5 +432,5 @@ Map<String, dynamic> _item(
   'cancelacion_licencia': cancelacionLicencia,
   'nombre': nombre,
   'fundamento': fundamento,
-  if (narrativaSugerida != null) 'narrativa_sugerida': narrativaSugerida,
+  'narrativa_sugerida': ?narrativaSugerida,
 };

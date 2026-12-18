@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 
 import '../../app/routes.dart';
@@ -285,7 +285,7 @@ class _HechosBusquedaScreenState extends State<HechosBusquedaScreen> {
             : AppRoutes.conduceLegalidadShow,
         arguments: {
           'operativoId': operativoId,
-          if (capturaId != null) 'capturaId': capturaId,
+          'capturaId': ?capturaId,
         },
       );
       return;
@@ -517,7 +517,7 @@ class _HechosBusquedaScreenState extends State<HechosBusquedaScreen> {
         child: SafeNetworkImage(
           url,
           fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) {
+          errorBuilder: (_, _, _) {
             return CircleAvatar(
               backgroundColor: Colors.blue.withValues(alpha: .12),
               child: const Icon(Icons.broken_image, color: Colors.blue),
@@ -727,7 +727,7 @@ class _HechosBusquedaScreenState extends State<HechosBusquedaScreen> {
                     child: ListView.separated(
                       padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
                       itemCount: _items.length + 1,
-                      separatorBuilder: (_, __) => const SizedBox(height: 10),
+                      separatorBuilder: (_, _) => const SizedBox(height: 10),
                       itemBuilder: (context, i) {
                         if (i == _items.length) {
                           if (_cargandoMas) {

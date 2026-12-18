@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class LesionadoHelpSheet extends StatefulWidget {
   const LesionadoHelpSheet({super.key});
@@ -266,7 +266,7 @@ class _LesionadoHelpSheetState extends State<LesionadoHelpSheet>
                           bottom: 78,
                           child: AnimatedBuilder(
                             animation: _pulseController,
-                            builder: (_, __) {
+                            builder: (_, _) {
                               return Opacity(
                                 opacity: 0.65 + (_pulseController.value * 0.35),
                                 child: const Text(
