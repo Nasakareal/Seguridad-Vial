@@ -81,7 +81,9 @@ class _ConduceLegalidadScreenState extends State<ConduceLegalidadScreen>
     });
 
     try {
-      final canCreateLocal = await AuthService.canCreateConduceLegalidad();
+      final canCreateLocal = await AuthService.canCreateConduceLegalidad(
+        isAlcoholimetria: widget.module.isAlcoholimetria,
+      );
       final isSuperadmin = await AuthService.isSuperadmin();
       final canRecoverDeleted = await AuthService.getUserId() == 1;
       final rawMeta = await ConduceLegalidadService.fetchMeta(
@@ -209,7 +211,9 @@ class _ConduceLegalidadScreenState extends State<ConduceLegalidadScreen>
   }
 
   Future<void> _openCreate() async {
-    final canCreate = await AuthService.canCreateConduceLegalidad();
+    final canCreate = await AuthService.canCreateConduceLegalidad(
+      isAlcoholimetria: widget.module.isAlcoholimetria,
+    );
     if (!mounted) return;
     if (!canCreate) {
       setState(() => _canCreateLocal = false);

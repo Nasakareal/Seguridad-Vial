@@ -1,0 +1,249 @@
+--- a/app/Http/Controllers/Api/ConduceLegalidadController.php
++++ b/app/Http/Controllers/Api/ConduceLegalidadController.php
+@@ -209,7 +209,12 @@
+         abort_unless($user, 403);
+         $this->assertPuedeVerOperativo($operativo, $user);
+ 
++        $destacamentoId = (int) $operativo->destacamento_id;
+         $gruas = $this->gruasOperativoQuery($operativo)
++            ->when($destacamentoId > 0, fn ($query) => $query->with([
++                'destacamentos' => fn ($destacamentos) => $destacamentos
++                    ->where('destacamentos.id', $destacamentoId),
++            ]))
+             ->select(['gruas.id', 'gruas.nombre', 'gruas.direccion', 'gruas.ubicacion_corralon', 'gruas.telefono', 'gruas.email', 'gruas.created_at'])
+             ->with('unidades:id,nombre,slug')
+             ->with('delegaciones:id,clave,nombre,municipio')
+@@ -224,7 +229,8 @@
+                 : (int) $operativo->unidad_id,
+             $usaFlujoVialidades
+                 ? null
+-                : ($operativo->delegacion_id ? (int) $operativo->delegacion_id : null)
++                : ($operativo->delegacion_id ? (int) $operativo->delegacion_id : null),
++            $destacamentoId ?: null
+         );
+ 
+         $this->marcarGruasComoVialidadesUrbanas($gruas, $operativo);
+@@ -531,6 +537,7 @@
+                 'estado' => $validated['estado'] ?? 'activo',
+                 'unidad_id' => $scope['unidad_id'],
+                 'delegacion_id' => $scope['delegacion_id'],
++                'destacamento_id' => $this->destacamentoParaOperativo($scope['unidad_id'], $user),
+                 'created_by' => $user->id,
+                 'updated_by' => $user->id,
+             ]);
+@@ -681,6 +688,10 @@
+             'estado' => $validated['estado'] ?? $operativo->estado,
+             'unidad_id' => $scope['unidad_id'],
+             'delegacion_id' => $scope['delegacion_id'],
++            'destacamento_id' => (int) $operativo->unidad_id === self::UNIDAD_CARRETERAS
++                && $scope['unidad_id'] === self::UNIDAD_CARRETERAS
++                    ? $operativo->destacamento_id
++                    : $this->destacamentoParaOperativo($scope['unidad_id'], $user),
+             'updated_by' => $user->id,
+         ]);
+ 
+@@ -3666,7 +3677,8 @@
+                 $vehiculoData['corralon_direccion'] = $this->ubicacionCorralonPorId(
+                     (int) ($corralonId ?: ($row['grua_id'] ?? 0)),
+                     $captura->unidad_id ? (int) $captura->unidad_id : null,
+-                    $captura->delegacion_id ? (int) $captura->delegacion_id : null
++                    $captura->delegacion_id ? (int) $captura->delegacion_id : null,
++                    $captura->operativo?->destacamento_id ? (int) $captura->operativo->destacamento_id : null
+                 );
+             }
+ 
+@@ -4051,12 +4063,33 @@
+         }
+     }
+ 
++    private function destacamentoParaOperativo(?int $unidadId, $user): ?int
++    {
++        if ($unidadId !== self::UNIDAD_CARRETERAS
++            || (int) $user->unidad_id !== self::UNIDAD_CARRETERAS) {
++            return null;
++        }
++
++        return (int) ($user->destacamento_id ?? 0) ?: null;
++    }
++
+     private function gruasOperativoQuery(ConduceLegalidadOperativo $operativo)
+     {
+         $query = Grua::query();
+         $unidadId = $this->operativoUsaFlujoVialidades($operativo)
+             ? self::UNIDAD_VIALIDADES_URBANAS
+             : (int) ($operativo->unidad_id ?? 0);
++
++        if ($unidadId === self::UNIDAD_CARRETERAS) {
++            $destacamentoId = (int) $operativo->destacamento_id;
++            if ($destacamentoId <= 0) {
++                return $query->whereRaw('1 = 0');
++            }
++
++            return $query->whereHas('destacamentos', function ($destacamentos) use ($destacamentoId) {
++                $destacamentos->where('destacamentos.id', $destacamentoId);
++            });
++        }
+ 
+         if ($unidadId === self::UNIDAD_DELEGACIONES) {
+             $delegacionId = (int) ($operativo->delegacion_id ?? 0);
+@@ -4087,11 +4120,11 @@
+             : $unidadId;
+     }
+ 
+-    private function aplicarUbicacionCorralonAlCatalogo($gruas, int $unidadId, ?int $delegacionId): void
+-    {
+-        $gruas->each(function (Grua $grua) use ($unidadId, $delegacionId) {
++    private function aplicarUbicacionCorralonAlCatalogo($gruas, int $unidadId, ?int $delegacionId, ?int $destacamentoId = null): void
++    {
++        $gruas->each(function (Grua $grua) use ($unidadId, $delegacionId, $destacamentoId) {
+             $ubicacionGeneral = $grua->ubicacion_corralon;
+-            $ubicacion = $grua->ubicacionCorralonPara($unidadId, $delegacionId);
++            $ubicacion = $grua->ubicacionCorralonPara($unidadId, $delegacionId, $destacamentoId);
+ 
+             $grua->setAttribute('ubicacion_corralon_general', $ubicacionGeneral);
+             $grua->setAttribute('ubicacion_corralon', $ubicacion);
+@@ -4099,7 +4132,7 @@
+         });
+     }
+ 
+-    private function ubicacionCorralonPorId(int $gruaId, ?int $unidadId, ?int $delegacionId): ?string
++    private function ubicacionCorralonPorId(int $gruaId, ?int $unidadId, ?int $delegacionId, ?int $destacamentoId): ?string
+     {
+         if ($gruaId <= 0) {
+             return null;
+@@ -4107,7 +4140,7 @@
+ 
+         $grua = Grua::query()->with(['unidades', 'delegaciones'])->find($gruaId);
+ 
+-        return $grua ? $grua->ubicacionCorralonPara($unidadId, $delegacionId) : null;
++        return $grua ? $grua->ubicacionCorralonPara($unidadId, $delegacionId, $destacamentoId) : null;
+     }
+ 
+     private function ubicacionCorralonVehiculo(ConduceLegalidadVehiculo $vehiculo, ?Grua $corralon): ?string
+@@ -4256,7 +4289,7 @@
+                 $id = (int) ($vehiculo[$campo] ?? 0);
+                 if ($id > 0 && !in_array($id, $permitidos, true)) {
+                     throw ValidationException::withMessages([
+-                        "vehiculos.$index.$campo" => "El $etiqueta seleccionado no trabaja con la unidad o delegación del operativo.",
++                        "vehiculos.$index.$campo" => "La opción de $etiqueta seleccionada no está asignada a la adscripción del operativo.",
+                     ]);
+                 }
+             }
+--- a/app/Models/ConduceLegalidadOperativo.php
++++ b/app/Models/ConduceLegalidadOperativo.php
+@@ -36,6 +36,7 @@
+         'estado',
+         'unidad_id',
+         'delegacion_id',
++        'destacamento_id',
+         'created_by',
+         'updated_by',
+         'closed_by',
+--- a/app/Models/Grua.php
++++ b/app/Models/Grua.php
+@@ -77,8 +77,19 @@
+             ->withTimestamps();
+     }
+ 
+-    public function ubicacionCorralonPara(?int $unidadId, ?int $delegacionId = null): ?string
++    public function ubicacionCorralonPara(?int $unidadId, ?int $delegacionId = null, ?int $destacamentoId = null): ?string
+     {
++        if ($unidadId === 4 && $destacamentoId) {
++            $destacamento = $this->relationLoaded('destacamentos')
++                ? $this->destacamentos->firstWhere('id', $destacamentoId)
++                : $this->destacamentos()->where('destacamentos.id', $destacamentoId)->first();
++
++            $ubicacion = trim((string) optional(optional($destacamento)->pivot)->ubicacion_corralon);
++            if ($ubicacion !== '') {
++                return $ubicacion;
++            }
++        }
++
+         if ($unidadId === 2 && $delegacionId) {
+             $delegacion = $this->relationLoaded('delegaciones')
+                 ? $this->delegaciones->firstWhere('id', $delegacionId)
+--- /dev/null
++++ b/database/migrations/2026_12_28_000002_add_destacamento_to_conduce_legalidad_operativos.php
+@@ -0,0 +1,37 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\DB;
++use Illuminate\Support\Facades\Schema;
++
++return new class extends Migration
++{
++    public function up(): void
++    {
++        Schema::table('conduce_legalidad_operativos', function (Blueprint $table) {
++            $table->foreignId('destacamento_id')->nullable()->constrained('destacamentos')->nullOnDelete();
++        });
++
++        DB::update(
++            'UPDATE conduce_legalidad_operativos
++             SET destacamento_id = (
++                 SELECT destacamentos.id
++                 FROM users
++                 JOIN destacamentos ON destacamentos.id = users.destacamento_id
++                 WHERE users.id = conduce_legalidad_operativos.created_by
++                   AND users.unidad_id = ?
++                   AND destacamentos.unidad_id = ?
++             )
++             WHERE unidad_id = ?',
++            [4, 4, 4]
++        );
++    }
++
++    public function down(): void
++    {
++        Schema::table('conduce_legalidad_operativos', function (Blueprint $table) {
++            $table->dropConstrainedForeignId('destacamento_id');
++        });
++    }
++};
+--- a/tests/Unit/ConduceLegalidadGruaScopeTest.php
++++ b/tests/Unit/ConduceLegalidadGruaScopeTest.php
+@@ -68,6 +68,42 @@
+         ]);
+     }
+ 
++    public function test_carreteras_solo_lista_y_acepta_gruas_del_destacamento_del_operativo(): void
++    {
++        Schema::create('destacamentos', function (Blueprint $table) {
++            $table->id();
++        });
++        Schema::create('destacamento_grua', function (Blueprint $table) {
++            $table->unsignedBigInteger('destacamento_id');
++            $table->unsignedBigInteger('grua_id');
++        });
++
++        DB::table('destacamentos')->insert([['id' => 10], ['id' => 11]]);
++        DB::table('destacamento_grua')->insert([
++            ['destacamento_id' => 10, 'grua_id' => 1],
++            ['destacamento_id' => 11, 'grua_id' => 2],
++        ]);
++        DB::table('unidad_grua')->insert(['unidad_id' => 4, 'grua_id' => 3]);
++
++        $controller = new ConduceLegalidadController();
++        $operativo = new ConduceLegalidadOperativo(['unidad_id' => 4, 'destacamento_id' => 10]);
++        $query = new ReflectionMethod($controller, 'gruasOperativoQuery');
++        $validate = new ReflectionMethod($controller, 'assertGruasCorrespondenOperativo');
++
++        $this->assertSame([1], $query->invoke($controller, $operativo)->pluck('gruas.id')->all());
++        $validate->invoke($controller, ['vehiculos' => [['grua_id' => 1, 'corralon_id' => 1]]], $operativo);
++
++        try {
++            $validate->invoke($controller, ['vehiculos' => [['grua_id' => 2]]], $operativo);
++            $this->fail('Se esperaba que rechazara la grúa de otro destacamento.');
++        } catch (ValidationException $e) {
++            $this->assertArrayHasKey('vehiculos.0.grua_id', $e->errors());
++        }
++
++        $operativo->destacamento_id = null;
++        $this->assertFalse($query->invoke($controller, $operativo)->exists());
++    }
++
+     public function test_operativo_de_uruapan_solo_lista_sus_gruas(): void
+     {
+         $operativo = new ConduceLegalidadOperativo();

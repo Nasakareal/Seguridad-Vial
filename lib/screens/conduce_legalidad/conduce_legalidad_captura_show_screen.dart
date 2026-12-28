@@ -25,7 +25,25 @@ class ConduceLegalidadCapturaShowScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Detalle $_folio')),
+      appBar: AppBar(
+        title: Text('Detalle $_folio'),
+        actions: [
+          IconButton(
+            tooltip: 'Ver ticket',
+            icon: const Icon(Icons.receipt_long_outlined),
+            onPressed: () => Navigator.pushNamed(
+              context,
+              module.boletaRoute,
+              arguments: {
+                'operativoId': operativo.id,
+                'capturaId': captura.id,
+                'operativo': operativo,
+                'captura': captura,
+              },
+            ),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [

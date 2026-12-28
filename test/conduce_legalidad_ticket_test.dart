@@ -114,10 +114,7 @@ void main() {
     expect(find.text('CORRALÓN MORELIA'), findsOneWidget);
     expect(find.text('Ana María Pérez López'), findsOneWidget);
     expect(find.text('PLACA-7788'), findsOneWidget);
-    expect(
-      find.text('UNIDAD DE PROTECCIÓN EN VIALIDADES URBANAS'),
-      findsOneWidget,
-    );
+    expect(find.text('Adscripcion'), findsNothing);
     expect(
       find.text('Coordinador del Agrupamiento de Seguridad Vial:'),
       findsOneWidget,
@@ -136,7 +133,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Delegaciones omite la delegación específica en adscripción', (
+  testWidgets('el ticket de Delegaciones omite la adscripción del agente', (
     tester,
   ) async {
     final item = ConduceLegalidadOperativo(
@@ -177,7 +174,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('UNIDAD DE DELEGACIONES'), findsOneWidget);
+    expect(find.text('Adscripcion'), findsNothing);
     expect(
       find.text('Unidad de Delegaciones · Delegación Morelia'),
       findsNothing,
@@ -575,16 +572,39 @@ void main() {
       expect(textoContinuo, isNot(contains('4:00 p. m.')));
       expect(textoContinuo, isNot(contains('18:00')));
       expect(textoContinuo, isNot(contains('Unidad de Atencion a Siniestros')));
-      expect(
-        textoContinuo,
-        contains('UNIDAD DE PROTECCION EN VIALIDADES URBANAS'),
-      );
-      expect(
-        textoContinuo,
-        isNot(contains('Adscripcion: UNIDAD DE VIALIDADES URBANAS')),
-      );
+      expect(textoContinuo, isNot(contains('Adscripcion:')));
     },
   );
+
+  test('el ticket de Carreteras dirige al destacamento del operativo', () {
+    final item = ConduceLegalidadOperativo.fromJson({
+      'id': 25,
+      'nombre': 'Operativo conduce con legalidad',
+      'unidad_id': 4,
+      'destacamento': {
+        'id': 10,
+        'nombre': 'Zamora',
+        'direccion_completa': 'Avenida de prueba 120, Zamora',
+      },
+    });
+    const captura = ConduceLegalidadCaptura(
+      id: 26,
+      operativoId: 25,
+      vehiculos: [ConduceLegalidadVehiculo(retencionVehiculo: true)],
+      personas: [],
+      canEdit: false,
+    );
+
+    final texto = buildConduceLegalidadTicketText(
+      operativo: item,
+      captura: captura,
+    ).replaceAll(RegExp(r'\s+'), ' ');
+
+    expect(texto, contains('Destacamento de Zamora'));
+    expect(texto, contains('Avenida de prueba 120, Zamora'));
+    expect(texto, contains('lunes a viernes de 9:00 a. m. a 3:00 p. m.'));
+    expect(texto, isNot(contains('Justicia Civica')));
+  });
 
   test('ticket térmico de Siniestros en Morelia usa Justicia Cívica', () {
     final item = ConduceLegalidadOperativo.fromJson({
@@ -617,6 +637,43 @@ void main() {
     expect(texto, isNot(contains('4:00 p. m.')));
     expect(texto, isNot(contains('Unidad de Atencion a Siniestros')));
   });
+
+  test(
+    'Carreteras imprime a Ponce aunque el operativo tenga el supervisor anterior',
+    () {
+      final item = ConduceLegalidadOperativo.fromJson({
+        'id': 25,
+        'nombre': 'Operativo conduce con legalidad',
+        'unidad_id': 4,
+        'supervisor': {
+          'nombre': 'Luis Eduardo Lugo Ordorica',
+          'cargo': 'Subdirector de Vialidades Urbanas',
+        },
+      });
+      const captura = ConduceLegalidadCaptura(
+        id: 26,
+        operativoId: 25,
+        agenteAdscripcion: 'Unidad de Protección en Carreteras',
+        vehiculos: [],
+        personas: [],
+        canEdit: false,
+      );
+
+      final ticket = buildConduceLegalidadTicketText(
+        operativo: item,
+        captura: captura,
+      ).replaceAll(RegExp(r'\s+'), ' ');
+
+      expect(ticket, contains('Lic. Luis Roberto Rosiles Soberanis'));
+      expect(ticket, contains('Juan Carlos Ponce Hinojosa'));
+      expect(
+        ticket,
+        contains('Subdirector de la Unidad de Proteccion en Carreteras'),
+      );
+      expect(ticket, isNot(contains('Lugo')));
+      expect(ticket, isNot(contains('Adscripcion:')));
+    },
+  );
 
   test('el operativo conserva el supervisor enviado por el backend', () {
     final item = ConduceLegalidadOperativo.fromJson({

@@ -1,0 +1,159 @@
+--- a/app/Http/Controllers/Api/ConduceLegalidadController.php
++++ b/app/Http/Controllers/Api/ConduceLegalidadController.php
+@@ -1382,6 +1382,16 @@
+             ]);
+         }
+ 
++        foreach (['barandillas_to', 'rnd_chatbot_to'] as $destinoInstitucional) {
++            if ($telefono === TelefonoMexico::normalize(
++                config('services.whatsapp.conduce_legalidad.' . $destinoInstitucional)
++            )) {
++                throw ValidationException::withMessages([
++                    'telefono' => 'El número de Justicia Cívica no puede recibir la boleta.',
++                ]);
++            }
++        }
++
+         $prefix = preg_replace('/\D+/', '', (string) config(
+             'services.whatsapp.conduce_legalidad.boleta_country_prefix',
+             '521'
+@@ -1674,12 +1684,6 @@
+ 
+         $placaAgente = $this->nullableString($captura->agente_numero_placa)
+             ?: $this->nullableString(data_get($creadorPayload, 'numero_placa'));
+-        $unidadAgente = (int) $adscripcion['unidad_id'] === self::UNIDAD_VIALIDADES_URBANAS
+-            ? $this->unidadOperativaTexto(self::UNIDAD_VIALIDADES_URBANAS)
+-            : ($this->nullableString($captura->agente_adscripcion)
+-                ?: $this->nullableString(data_get($creadorPayload, 'adscripcion'))
+-                ?: $this->unidadOperativaTexto($adscripcion['unidad_id']));
+-        $delegacion = $this->delegacionTexto($adscripcion['delegacion_id']);
+         $lugar = $this->lugarConNumero(
+             $this->nullableString($captura->lugar) ?: $this->nullableString($operativo->lugar),
+             $operativo->numero
+@@ -1720,11 +1724,6 @@
+             'agente_nombre' => $this->nullableString($captura->agente_nombre)
+                 ?: ($creador ? $this->nombreUsuario($creador) : 'No capturado'),
+             'agente_placa' => $placaAgente ?: 'No capturada',
+-            'adscripcion' => $this->adscripcionAgenteTicket(
+-                $adscripcion,
+-                $unidadAgente,
+-                $delegacion
+-            ),
+             'coordinador_nombre' => self::TICKET_COORDINADOR_NOMBRE,
+             'coordinador_cargo' => self::TICKET_COORDINADOR_CARGO,
+             'supervisor_nombre' => $supervisor['nombre'],
+@@ -1768,18 +1767,6 @@
+ 
+         return 'Para realizar el trámite de liberación, acuda a la ' . $destino
+             . ', en un horario de 9:00 a. m. a 3:00 p. m. ' . $retiro;
+-    }
+-
+-    private function adscripcionAgenteTicket(
+-        array $adscripcion,
+-        string $unidadAgente,
+-        ?string $delegacion
+-    ): string {
+-        if ((int) ($adscripcion['unidad_id'] ?? 0) === self::UNIDAD_DELEGACIONES) {
+-            return $this->unidadOperativaTexto(self::UNIDAD_DELEGACIONES);
+-        }
+-
+-        return $this->joinText([$unidadAgente, $delegacion], ' · ');
+     }
+ 
+     public function descargarIphCaptura(
+@@ -2693,6 +2680,13 @@
+ 
+     private function supervisorTicket(int $unidadId, $delegacionId = null): array
+     {
++        if ($unidadId === self::UNIDAD_CARRETERAS) {
++            return [
++                'nombre' => 'Juan Carlos Ponce Hinojosa',
++                'cargo' => 'Subdirector de la Unidad de Protección en Carreteras',
++            ];
++        }
++
+         if ($unidadId === self::UNIDAD_DELEGACIONES
+             && $this->esDelegacionMorelia((int) $delegacionId)) {
+             return [
+--- a/resources/views/pdf/conduce_legalidad_boleta.blade.php
++++ b/resources/views/pdf/conduce_legalidad_boleta.blade.php
+@@ -132,7 +132,6 @@
+                 <td><div class="label">No. placa</div><div class="value">{{ $boleta['agente_placa'] }}</div></td>
+             </tr>
+         </table>
+-        <div class="block"><div class="label">Adscripción</div><div class="value">{{ $boleta['adscripcion'] }}</div></div>
+         <div class="signature">Firma autógrafa/electrónica</div>
+         <div class="leadership">
+             <div class="leadership-item">Captura #{{ $boleta['captura_id'] }} / Operativo #{{ $boleta['operativo_id'] }}</div>
+--- a/tests/Unit/ConduceLegalidadBoletaWhatsappTest.php
++++ b/tests/Unit/ConduceLegalidadBoletaWhatsappTest.php
+@@ -87,18 +87,13 @@
+         $this->assertSame('Mario Bautista R.', $boleta['persona_nombre']);
+         $this->assertSame('INV-0042', $boleta['numero_inventario']);
+         $this->assertSame('Corralón Morelia', $boleta['corralon']);
+-        $this->assertStringContainsString('Unidad de Atención a Siniestros', $boleta['liberacion']);
+-        $this->assertStringContainsString('4:00 p. m.', $boleta['liberacion']);
++        $this->assertStringContainsString('Dirección de Justicia Cívica', $boleta['liberacion']);
++        $this->assertStringContainsString('3:00 p. m.', $boleta['liberacion']);
+         $this->assertStringContainsString('Corralón Morelia, previa autorización.', $boleta['liberacion']);
+-        $this->assertStringNotContainsString('3:00 p. m.', $boleta['liberacion']);
+-        $this->assertStringNotContainsString('18:00', $boleta['liberacion']);
+         $this->assertStringContainsString('KTM', $boleta['vehiculo_resumen']);
+         $this->assertSame('Ana María Pérez López', $boleta['agente_nombre']);
+         $this->assertSame('PLACA-7788', $boleta['agente_placa']);
+-        $this->assertStringStartsWith(
+-            'Unidad de Protección en Vialidades Urbanas',
+-            $boleta['adscripcion']
+-        );
++        $this->assertArrayNotHasKey('adscripcion', $boleta);
+ 
+         $pdf = Pdf::loadView('pdf.conduce_legalidad_boleta', [
+             'boleta' => $boleta,
+--- a/tests/Unit/ConduceLegalidadTicketSupervisorTest.php
++++ b/tests/Unit/ConduceLegalidadTicketSupervisorTest.php
+@@ -39,23 +39,16 @@
+         );
+     }
+ 
+-    public function test_delegaciones_ticket_omits_specific_delegation_from_adscripcion(): void
+-    {
+-        $method = new ReflectionMethod(
+-            ConduceLegalidadController::class,
+-            'adscripcionAgenteTicket'
+-        );
+-        $method->setAccessible(true);
+-
+-        $adscripcion = $method->invoke(
+-            new ConduceLegalidadController(),
+-            ['unidad_id' => 2, 'delegacion_id' => 5],
+-            'Unidad de Delegaciones',
+-            'DELEGACION MORELIA'
+-        );
+-
+-        $this->assertSame('UNIDAD DE DELEGACIONES', $adscripcion);
+-        $this->assertStringNotContainsString('MORELIA', $adscripcion);
++    public function test_carreteras_uses_its_own_ticket_supervisor(): void
++    {
++        $controller = new ConduceLegalidadController();
++        $method = new ReflectionMethod(ConduceLegalidadController::class, 'supervisorTicket');
++
++        $this->assertSame([
++            'nombre' => 'Juan Carlos Ponce Hinojosa',
++            'cargo' => 'Subdirector de la Unidad de Protección en Carreteras',
++        ], $method->invoke($controller, 4));
++        $this->assertSame('Luis Eduardo Lugo Ordorica', $method->invoke($controller, 5)['nombre']);
+     }
+ 
+     public function test_supervisor_payload_uses_delegate_from_specific_delegation(): void
+@@ -186,6 +179,11 @@
+     private function controllerWithDelegate(): ConduceLegalidadController
+     {
+         return new class extends ConduceLegalidadController {
++            protected function esDelegacionMorelia(int $delegacionId, ?Delegacion $delegacion = null): bool
++            {
++                return false;
++            }
++
+             protected function delegadoSupervisor(int $delegacionId): ?User
+             {
+                 if ($delegacionId !== 6) {

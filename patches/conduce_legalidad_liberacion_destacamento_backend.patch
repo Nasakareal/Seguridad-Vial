@@ -1,0 +1,81 @@
+--- a/app/Models/ConduceLegalidadOperativo.php
++++ b/app/Models/ConduceLegalidadOperativo.php
+@@ -63,6 +63,11 @@
+         return $this->belongsTo(Delegacion::class, 'delegacion_id');
+     }
+ 
++    public function destacamento()
++    {
++        return $this->belongsTo(Destacamento::class, 'destacamento_id');
++    }
++
+     public function creador()
+     {
+         return $this->belongsTo(User::class, 'created_by');
+--- a/app/Http/Controllers/Api/ConduceLegalidadController.php
++++ b/app/Http/Controllers/Api/ConduceLegalidadController.php
+@@ -259,7 +259,7 @@
+         ]);
+ 
+         $query = ConduceLegalidadOperativo::query()
+-            ->with(['creador', 'delegacion'])
++            ->with(['creador', 'delegacion', 'destacamento'])
+             ->withCount([
+                 'capturas',
+                 'capturas as mis_capturas_count' => function ($capturas) use ($user) {
+@@ -776,7 +776,7 @@
+         abort_unless($this->canDeleteOperativo($user), 403);
+ 
+         $query = ConduceLegalidadOperativo::onlyTrashed()
+-            ->with(['creador', 'delegacion'])
++            ->with(['creador', 'delegacion', 'destacamento'])
+             ->withCount('capturas')
+             ->orderByDesc('deleted_at');
+ 
+@@ -1745,6 +1745,23 @@
+         array $adscripcion,
+         string $retiro
+     ): string {
++        if ((int) $operativo->unidad_id === self::UNIDAD_CARRETERAS) {
++            $destacamento = $operativo->destacamento;
++            $nombre = $this->nullableString(optional($destacamento)->nombre);
++            $direccion = $this->nullableString(optional($destacamento)->direccion);
++            $oficina = $nombre === null
++                ? 'el destacamento responsable del operativo'
++                : (Str::startsWith(Str::lower($nombre), 'destacamento')
++                    ? 'el ' . $nombre
++                    : 'el Destacamento de ' . $nombre);
++            $ubicacion = $direccion === null ? '' : ', ubicado en ' . $direccion;
++
++            return 'Para iniciar el trámite de liberación del vehículo, la persona interesada '
++                . 'deberá acudir a ' . $oficina . $ubicacion
++                . ', de lunes a viernes de 9:00 a. m. a 3:00 p. m., con identificación oficial '
++                . 'y documentación que acredite propiedad o legítima posesión. ' . $retiro;
++        }
++
+         if ((int) ($adscripcion['unidad_id'] ?? 0) !== self::UNIDAD_DELEGACIONES
+             || $this->operativoUsaFlujoVialidades($operativo)) {
+             return 'Para iniciar el trámite de liberación del vehículo, la persona interesada '
+@@ -4588,6 +4605,10 @@
+             $delegacion = Delegacion::query()->find($adscripcion['delegacion_id']);
+         }
+ 
++        $destacamento = (int) $operativo->unidad_id === self::UNIDAD_CARRETERAS
++            ? $operativo->destacamento
++            : null;
++
+         $canViewAllCapturas = $this->canViewAllCapturas(
+             $user,
+             $operativo,
+@@ -4611,6 +4632,11 @@
+             'unidad_id' => $adscripcion['unidad_id'] ?: null,
+             'delegacion_id' => $adscripcion['delegacion_id'],
+             'delegacion' => $this->refPayload($delegacion),
++            'destacamento' => $destacamento ? [
++                'id' => $destacamento->id,
++                'nombre' => $destacamento->nombre,
++                'direccion_completa' => $destacamento->direccion,
++            ] : null,
+             'supervisor' => $this->supervisorTicket(
+                 $adscripcion['unidad_id'],
+                 $adscripcion['delegacion_id']

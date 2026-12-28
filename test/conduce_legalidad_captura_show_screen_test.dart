@@ -2,8 +2,57 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seguridad_vial_app/models/conduce_legalidad.dart';
 import 'package:seguridad_vial_app/screens/conduce_legalidad/conduce_legalidad_captura_show_screen.dart';
+import 'package:seguridad_vial_app/screens/conduce_legalidad/conduce_legalidad_module.dart';
 
 void main() {
+  testWidgets('abre el ticket de la captura desde el detalle', (tester) async {
+    const module = ConduceLegalidadModule.conduceLegalidad;
+    const operativo = ConduceLegalidadOperativo(
+      id: 22,
+      nombre: 'Operativo conduce con legalidad',
+      estado: 'activo',
+      totalCapturas: 1,
+      misCapturas: 1,
+    );
+    const captura = ConduceLegalidadCaptura(
+      id: 52,
+      operativoId: 22,
+      canEdit: false,
+      vehiculos: [],
+      personas: [],
+    );
+    Object? argumentos;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: const ConduceLegalidadCapturaShowScreen(
+          operativo: operativo,
+          captura: captura,
+        ),
+        routes: {
+          module.boletaRoute: (context) {
+            argumentos = ModalRoute.of(context)?.settings.arguments;
+            return const Scaffold(body: Text('Vista del ticket'));
+          },
+        },
+      ),
+    );
+    await tester.tap(find.byTooltip('Ver ticket'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Vista del ticket'), findsOneWidget);
+    expect(argumentos, {
+      'operativoId': 22,
+      'capturaId': 52,
+      'operativo': operativo,
+      'captura': captura,
+    });
+
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
+    expect(find.text('Detalle CL-22-52'), findsOneWidget);
+  });
+
   testWidgets('muestra la captura completa en secciones estructuradas', (
     tester,
   ) async {

@@ -61,6 +61,7 @@ class ConduceLegalidadMeta {
   final List<ConduceLegalidadAgente> agentes;
   final List<ConduceLegalidadRef> unidades;
   final List<ConduceLegalidadRef> delegaciones;
+  final List<ConduceLegalidadRef> destacamentos;
 
   const ConduceLegalidadMeta({
     required this.operativoNombre,
@@ -71,6 +72,7 @@ class ConduceLegalidadMeta {
     this.agentes = const <ConduceLegalidadAgente>[],
     this.unidades = const <ConduceLegalidadRef>[],
     this.delegaciones = const <ConduceLegalidadRef>[],
+    this.destacamentos = const <ConduceLegalidadRef>[],
   });
 
   factory ConduceLegalidadMeta.fromJson(
@@ -125,6 +127,10 @@ class ConduceLegalidadMeta {
           .map((item) => ConduceLegalidadAgente.fromJson(_map(item)))
           .toList(),
       unidades: _list(data['unidades'])
+          .map(ConduceLegalidadRef.tryParse)
+          .whereType<ConduceLegalidadRef>()
+          .toList(),
+      destacamentos: _list(data['destacamentos'])
           .map(ConduceLegalidadRef.tryParse)
           .whereType<ConduceLegalidadRef>()
           .toList(),
@@ -527,6 +533,7 @@ class ConduceLegalidadOperativo {
   final int? unidadId;
   final int? delegacionId;
   final ConduceLegalidadRef? delegacion;
+  final ConduceLegalidadRef? destacamento;
   final ConduceLegalidadSupervisor? supervisor;
   final String? fecha;
   final String? horaInicio;
@@ -566,6 +573,7 @@ class ConduceLegalidadOperativo {
     this.unidadId,
     this.delegacionId,
     this.delegacion,
+    this.destacamento,
     this.supervisor,
     this.fecha,
     this.horaInicio,
@@ -631,6 +639,7 @@ class ConduceLegalidadOperativo {
           .join(' ');
 
   String get ticketSupervisorNombre {
+    if (unidadId == 4) return 'Juan Carlos Ponce Hinojosa';
     final nombre = supervisor?.nombre.trim();
     if (nombre != null && nombre.isNotEmpty) return nombre;
     return isDelegaciones
@@ -639,6 +648,9 @@ class ConduceLegalidadOperativo {
   }
 
   String get ticketSupervisorCargo {
+    if (unidadId == 4) {
+      return 'Subdirector de la Unidad de Protección en Carreteras';
+    }
     final cargo = supervisor?.cargo.trim();
     if (cargo != null && cargo.isNotEmpty) return cargo;
     if (isDelegaciones) {
@@ -684,6 +696,7 @@ class ConduceLegalidadOperativo {
       unidadId: _nullableInt(json['unidad_id']),
       delegacionId: _nullableInt(json['delegacion_id']),
       delegacion: ConduceLegalidadRef.tryParse(json['delegacion']),
+      destacamento: ConduceLegalidadRef.tryParse(json['destacamento']),
       supervisor: ConduceLegalidadSupervisor.tryParse(json['supervisor']),
       fecha: _str(json['fecha']),
       horaInicio: _str(json['hora_inicio']),

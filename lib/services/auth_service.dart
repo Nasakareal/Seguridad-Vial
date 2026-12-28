@@ -1281,12 +1281,35 @@ class AuthService {
         await can('editar conduce legalidad');
   }
 
-  static Future<bool> canCreateConduceLegalidad({bool refresh = false}) async {
+  static Future<bool> _canCreateConduceLegalidadFromCarreteras(
+    Map<String, dynamic>? payload,
+  ) async {
+    final unidadId = await getUnidadId();
+    if (unidadId != unidadProteccionCarreterasId &&
+        !_payloadMatchesCarreterasStrict(payload)) {
+      return false;
+    }
+
+    return await _hasExactRoleName('encargado de destacamento') ||
+        await isResponsableTurno() ||
+        await _hasExactRoleName('rt');
+  }
+
+  static Future<bool> canCreateConduceLegalidad({
+    bool refresh = false,
+    bool isAlcoholimetria = false,
+  }) async {
     if (refresh) {
       await refreshCurrentUserAccess();
     }
 
     if (await isSuperadmin()) {
+      return true;
+    }
+
+    final payload = await getCurrentUserPayload(refresh: false);
+    if (!isAlcoholimetria &&
+        await _canCreateConduceLegalidadFromCarreteras(payload)) {
       return true;
     }
 
@@ -1296,7 +1319,6 @@ class AuthService {
           await _hasExactRoleName('delegado');
     }
 
-    final payload = await getCurrentUserPayload(refresh: false);
     if (!await _isCurrentVialidadesUrbanasStrict(payload)) {
       return false;
     }
@@ -1322,6 +1344,7 @@ class AuthService {
 
   static Future<bool> canSetConduceLegalidadSchedule({
     bool refresh = false,
+    bool isAlcoholimetria = false,
   }) async {
     if (refresh) {
       await refreshCurrentUserAccess();
@@ -1332,7 +1355,9 @@ class AuthService {
     }
 
     final payload = await getCurrentUserPayload(refresh: false);
-    if (await _isCurrentVialidadesUrbanasStrict(payload)) {
+    if (await _isCurrentVialidadesUrbanasStrict(payload) ||
+        (!isAlcoholimetria &&
+            await _canCreateConduceLegalidadFromCarreteras(payload))) {
       return true;
     }
 

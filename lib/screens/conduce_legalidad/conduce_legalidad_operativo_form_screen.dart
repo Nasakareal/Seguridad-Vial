@@ -52,6 +52,13 @@ class _ConduceLegalidadOperativoFormScreenState
   List<ConduceLegalidadRef> _delegaciones = const <ConduceLegalidadRef>[];
   int? _unidadId;
   int? _delegacionId;
+  int? _destacamentoId;
+  List<ConduceLegalidadRef> _destacamentos = const [];
+  bool _canSelectDestacamento = false;
+
+  bool get _showDestacamento =>
+      _canSelectDestacamento &&
+      _unidadId == AuthService.unidadProteccionCarreterasId;
   double? _lat;
   double? _lng;
   String _locationStatus = 'Aun no se han capturado coordenadas.';
@@ -204,7 +211,11 @@ class _ConduceLegalidadOperativoFormScreenState
     }
 
     final isSuperadmin = await AuthService.isSuperadmin();
-    final canCreate = _editing || await AuthService.canCreateConduceLegalidad();
+    final canCreate =
+        _editing ||
+        await AuthService.canCreateConduceLegalidad(
+          isAlcoholimetria: widget.module.isAlcoholimetria,
+        );
     if (!canCreate) {
       if (!mounted) return;
       setState(() {
@@ -217,9 +228,17 @@ class _ConduceLegalidadOperativoFormScreenState
       return;
     }
 
-    final canSetSchedule = await AuthService.canSetConduceLegalidadSchedule();
+    final canSetSchedule = await AuthService.canSetConduceLegalidadSchedule(
+      isAlcoholimetria: widget.module.isAlcoholimetria,
+    );
     final canAssignScope = await AuthService.canAssignConduceLegalidadScope();
-    if (!canAssignScope) {
+    final currentUnidadId = await AuthService.getUnidadId();
+    final canSelectDestacamento =
+        !_editing &&
+        (isSuperadmin ||
+            (!widget.module.isAlcoholimetria &&
+                currentUnidadId == AuthService.unidadProteccionCarreterasId));
+    if (!canAssignScope && !canSelectDestacamento) {
       if (!mounted) return;
       setState(() {
         _canCreate = canCreate;
@@ -236,15 +255,17 @@ class _ConduceLegalidadOperativoFormScreenState
         ConduceLegalidadService.fetchMeta(
           filterConduceLegalidadMotos: !widget.module.isAlcoholimetria,
         ),
-        AuthService.getUnidadId(),
         AuthService.getDelegacionId(),
+        AuthService.getDestacamentoId(),
       ]);
       final meta = results[0] as ConduceLegalidadMeta;
-      final currentUnidadId = results[1] as int?;
-      final currentDelegacionId = results[2] as int?;
+      final currentDelegacionId = results[1] as int?;
+      final currentDestacamentoId = results[2] as int?;
       if (!mounted) return;
 
-      final unidadId = _catalogContains(meta.unidades, _unidadId)
+      final unidadId = !canAssignScope
+          ? currentUnidadId
+          : _catalogContains(meta.unidades, _unidadId)
           ? _unidadId
           : (_catalogContains(meta.unidades, currentUnidadId)
                 ? currentUnidadId
@@ -260,16 +281,23 @@ class _ConduceLegalidadOperativoFormScreenState
       setState(() {
         _canCreate = canCreate;
         _canSetSchedule = canSetSchedule;
-        _canAssignScope = true;
+        _canAssignScope = canAssignScope;
+        _canSelectDestacamento = canSelectDestacamento;
+        _destacamentos = meta.destacamentos;
+        _destacamentoId = _catalogContains(meta.destacamentos, _destacamentoId)
+            ? _destacamentoId
+            : (_catalogContains(meta.destacamentos, currentDestacamentoId)
+                  ? currentDestacamentoId
+                  : null);
         _isSuperadmin = isSuperadmin;
         _unidades = meta.unidades;
         _delegaciones = meta.delegaciones;
         _unidadId = unidadId;
         _delegacionId = delegacionId;
         _loadingAccess = false;
-        _organizationError = !meta.abilities.canAssignScope
+        _organizationError = canAssignScope && !meta.abilities.canAssignScope
             ? 'El servidor no autorizó la asignación de unidad.'
-            : meta.unidades.isEmpty
+            : canAssignScope && meta.unidades.isEmpty
             ? 'No hay unidades activas disponibles.'
             : null;
       });
@@ -278,7 +306,8 @@ class _ConduceLegalidadOperativoFormScreenState
       setState(() {
         _canCreate = canCreate;
         _canSetSchedule = canSetSchedule;
-        _canAssignScope = true;
+        _canAssignScope = canAssignScope;
+        _canSelectDestacamento = canSelectDestacamento;
         _isSuperadmin = isSuperadmin;
         _loadingAccess = false;
         _organizationError =
@@ -423,7 +452,9 @@ class _ConduceLegalidadOperativoFormScreenState
   Future<void> _submit() async {
     if (_saving) return;
     if (!_editing) {
-      final canCreate = await AuthService.canCreateConduceLegalidad();
+      final canCreate = await AuthService.canCreateConduceLegalidad(
+        isAlcoholimetria: widget.module.isAlcoholimetria,
+      );
       if (!mounted) return;
       if (!canCreate) {
         setState(() => _canCreate = false);
@@ -454,6 +485,7 @@ class _ConduceLegalidadOperativoFormScreenState
         if (_canAssignScope) 'unidad_id': _unidadId,
         if (_canAssignScope && _unidadId == AuthService.unidadDelegacionesId)
           'delegacion_id': _delegacionId,
+        if (_showDestacamento) 'destacamento_id': _destacamentoId,
         'municipio': MunicipiosMichoacan.canonical(_municipioCtrl.text),
         'lugar': _emptyToNull(_lugarCtrl.text),
         'numero': _emptyToNull(_numeroCtrl.text),
@@ -619,7 +651,7 @@ class _ConduceLegalidadOperativoFormScreenState
               ),
             ),
             const SizedBox(height: 12),
-            if (_canAssignScope) ...[
+            if (_canAssignScope || _canSelectDestacamento) ...[
               _buildOrganizationFields(),
               const SizedBox(height: 12),
             ],
@@ -736,7 +768,8 @@ class _ConduceLegalidadOperativoFormScreenState
               onPressed:
                   (_saving ||
                       _loadingAccess ||
-                      (_canAssignScope && _organizationError != null))
+                      ((_canAssignScope || _canSelectDestacamento) &&
+                          _organizationError != null))
                   ? null
                   : _submit,
               icon: _saving
@@ -778,7 +811,7 @@ class _ConduceLegalidadOperativoFormScreenState
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
             SizedBox(width: 12),
-            Expanded(child: Text('Cargando unidades y delegaciones...')),
+            Expanded(child: Text('Cargando adscripciones...')),
           ],
         ),
       );
@@ -808,27 +841,29 @@ class _ConduceLegalidadOperativoFormScreenState
 
     return Column(
       children: [
-        DropdownButtonFormField<int>(
-          initialValue: _unidadId,
-          isExpanded: true,
-          decoration: const InputDecoration(
-            labelText: 'Unidad responsable *',
-            border: OutlineInputBorder(),
-            prefixIcon: Icon(Icons.apartment),
+        if (_canAssignScope)
+          DropdownButtonFormField<int>(
+            initialValue: _unidadId,
+            isExpanded: true,
+            decoration: const InputDecoration(
+              labelText: 'Unidad responsable *',
+              border: OutlineInputBorder(),
+              prefixIcon: Icon(Icons.apartment),
+            ),
+            items: _unidades
+                .map(
+                  (unidad) => DropdownMenuItem<int>(
+                    value: unidad.id,
+                    child: Text(unidad.nombre, overflow: TextOverflow.ellipsis),
+                  ),
+                )
+                .toList(),
+            onChanged: _saving ? null : _selectUnidad,
+            validator: (value) =>
+                value == null ? 'Selecciona la unidad responsable.' : null,
           ),
-          items: _unidades
-              .map(
-                (unidad) => DropdownMenuItem<int>(
-                  value: unidad.id,
-                  child: Text(unidad.nombre, overflow: TextOverflow.ellipsis),
-                ),
-              )
-              .toList(),
-          onChanged: _saving ? null : _selectUnidad,
-          validator: (value) =>
-              value == null ? 'Selecciona la unidad responsable.' : null,
-        ),
-        if (_unidadId == AuthService.unidadDelegacionesId) ...[
+        if (_canAssignScope &&
+            _unidadId == AuthService.unidadDelegacionesId) ...[
           const SizedBox(height: 12),
           DropdownButtonFormField<int>(
             initialValue: _delegacionId,
@@ -854,6 +889,33 @@ class _ConduceLegalidadOperativoFormScreenState
                 : (value) => setState(() => _delegacionId = value),
             validator: (value) =>
                 value == null ? 'Selecciona la delegación responsable.' : null,
+          ),
+        ],
+        if (_showDestacamento) ...[
+          if (_canAssignScope) const SizedBox(height: 12),
+          DropdownButtonFormField<int>(
+            initialValue: _destacamentoId,
+            isExpanded: true,
+            decoration: const InputDecoration(
+              labelText: 'Destacamento responsable *',
+              border: OutlineInputBorder(),
+              prefixIcon: Icon(Icons.location_city),
+            ),
+            items: _destacamentos.map((destacamento) {
+              return DropdownMenuItem<int>(
+                value: destacamento.id,
+                child: Text(
+                  destacamento.nombre,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              );
+            }).toList(),
+            onChanged: _saving
+                ? null
+                : (value) => setState(() => _destacamentoId = value),
+            validator: (value) => value == null
+                ? 'Selecciona el destacamento responsable.'
+                : null,
           ),
         ],
       ],

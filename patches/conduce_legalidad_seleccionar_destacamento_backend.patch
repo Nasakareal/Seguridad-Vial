@@ -1,0 +1,60 @@
+--- a/app/Http/Controllers/Api/ConduceLegalidadController.php
++++ b/app/Http/Controllers/Api/ConduceLegalidadController.php
+@@ -137,6 +137,13 @@
+                         ->orderBy('nombre')
+                         ->get(['id', 'nombre'])
+                     : [],
++                'destacamentos' => $this->canAssignDestacamentoOperativo($user)
++                    ? \App\Models\Destacamento::query()
++                        ->where('unidad_id', self::UNIDAD_CARRETERAS)
++                        ->where('activo', true)
++                        ->orderBy('nombre')
++                        ->get(['id', 'nombre'])
++                    : [],
+                 'delegaciones' => $canAssignScope
+                     ? Delegacion::query()
+                         ->where('activa', true)
+@@ -537,7 +544,9 @@
+                 'estado' => $validated['estado'] ?? 'activo',
+                 'unidad_id' => $scope['unidad_id'],
+                 'delegacion_id' => $scope['delegacion_id'],
+-                'destacamento_id' => $this->destacamentoParaOperativo($scope['unidad_id'], $user),
++                'destacamento_id' => $scope['unidad_id'] === self::UNIDAD_CARRETERAS
++                    ? ($validated['destacamento_id'] ?? $this->destacamentoParaOperativo($scope['unidad_id'], $user))
++                    : null,
+                 'created_by' => $user->id,
+                 'updated_by' => $user->id,
+             ]);
+@@ -5321,6 +5330,14 @@
+         ]);
+     }
+ 
++    private function canAssignDestacamentoOperativo($user): bool
++    {
++        return $user && (
++            $user->hasRole('Superadmin')
++            || $this->canCreateConduceLegalidadFromCarreteras($user)
++        );
++    }
++
+     private function operativoRulesForUser($user, ?ConduceLegalidadOperativo $operativo = null): array
+     {
+         $rules = $this->operativoRules($operativo);
+@@ -5353,6 +5370,17 @@
+             ];
+         }
+ 
++        if (!$operativo && $this->canAssignDestacamentoOperativo($user)) {
++            $rules['destacamento_id'] = [
++                'nullable',
++                'integer',
++                Rule::exists('destacamentos', 'id')->where(
++                    fn ($query) => $query->where('unidad_id', self::UNIDAD_CARRETERAS)
++                        ->where('activo', true)
++                ),
++            ];
++        }
++
+         return $rules;
+     }
+ 

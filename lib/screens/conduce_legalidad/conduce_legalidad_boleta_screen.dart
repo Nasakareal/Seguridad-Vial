@@ -14,10 +14,6 @@ import '../../services/thermal_printer_service.dart';
 import 'ayuda/conduce_legalidad_workflow_help_sheet.dart';
 import 'conduce_legalidad_module.dart';
 
-const String _vialidadesUrbanasTicketAdscripcion =
-    'UNIDAD DE PROTECCIÓN EN VIALIDADES URBANAS';
-const String _delegacionesTicketAdscripcion = 'UNIDAD DE DELEGACIONES';
-
 bool _esUnidadDelegaciones(
   ConduceLegalidadOperativo operativo,
   ConduceLegalidadCaptura captura,
@@ -33,30 +29,6 @@ bool _esOperativoDelegacionesMorelia(
   final delegacion = operativo.delegacion ?? captura.delegacion;
   return delegacion?.id == 5 ||
       (delegacion?.nombre.trim().toUpperCase() ?? '') == 'MORELIA';
-}
-
-String _ticketAdscripcionAgente(
-  ConduceLegalidadOperativo operativo,
-  ConduceLegalidadCaptura captura,
-) {
-  if (_esUnidadDelegaciones(operativo, captura)) {
-    return _delegacionesTicketAdscripcion;
-  }
-
-  final adscripcionGuardada = captura.agenteAdscripcion?.trim() ?? '';
-  final esVialidadesUrbanas =
-      operativo.unidadId == 5 ||
-      captura.unidad?.id == 5 ||
-      adscripcionGuardada.toUpperCase().contains('VIALIDADES URBANAS');
-  if (esVialidadesUrbanas) return _vialidadesUrbanasTicketAdscripcion;
-
-  return _value(
-    captura.agenteAdscripcion ??
-        captura.creador?.adscripcion ??
-        captura.unidad?.nombre ??
-        captura.delegacion?.nombre,
-    fallback: 'Pendiente de unidad',
-  );
 }
 
 enum _PrintableDocument { boleta, inventario }
@@ -950,7 +922,6 @@ class _BoletaPaper extends StatelessWidget {
               ),
             ),
             _TicketPair(label: 'No. placa', value: _placaAgente),
-            _TicketBlock(label: 'Adscripcion', value: _adscripcionAgente),
             const SizedBox(height: 12),
             const Text('Firma autógrafa/electrónica:'),
             const SizedBox(height: 24),
@@ -1051,10 +1022,6 @@ class _BoletaPaper extends StatelessWidget {
     );
   }
 
-  String get _adscripcionAgente {
-    return _ticketAdscripcionAgente(operativo, captura);
-  }
-
   bool get _mostrarInformacionLiberacion {
     return ConduceLegalidadBoletaLegalText.requiereInformacionLiberacion(
       vehiculo,
@@ -1064,6 +1031,8 @@ class _BoletaPaper extends StatelessWidget {
   String get _informacionLiberacionVehiculo {
     return ConduceLegalidadBoletaLegalText.informacionLiberacion(
       vehiculo,
+      esCarreteras: operativo.unidadId == 4,
+      destacamento: operativo.destacamento,
       esDelegaciones:
           _esUnidadDelegaciones(operativo, captura) &&
           !_esOperativoDelegacionesMorelia(operativo, captura),
@@ -1642,7 +1611,6 @@ void _writeThermalTicket(
     ),
   );
   ticket.pair('No. placa', data.placaAgente);
-  ticket.block('Adscripcion', data.adscripcionAgente);
   ticket.blank();
   ticket.line('Firma autógrafa/electrónica:');
   ticket.blank();
@@ -1873,10 +1841,6 @@ class _BoletaTicketData {
     );
   }
 
-  String get adscripcionAgente {
-    return _ticketAdscripcionAgente(operativo, captura);
-  }
-
   bool get mostrarInformacionLiberacion {
     return ConduceLegalidadBoletaLegalText.requiereInformacionLiberacion(
       vehiculo,
@@ -1887,6 +1851,8 @@ class _BoletaTicketData {
     final delegacion = operativo.delegacion ?? captura.delegacion;
     return ConduceLegalidadBoletaLegalText.informacionLiberacion(
       vehiculo,
+      esCarreteras: operativo.unidadId == 4,
+      destacamento: operativo.destacamento,
       esDelegaciones:
           _esUnidadDelegaciones(operativo, captura) &&
           !_esOperativoDelegacionesMorelia(operativo, captura),
@@ -2203,11 +2169,26 @@ class ConduceLegalidadBoletaLegalText {
     ConduceLegalidadVehiculo? vehiculo, {
     bool esDelegaciones = false,
     ConduceLegalidadRef? delegacion,
+    bool esCarreteras = false,
+    ConduceLegalidadRef? destacamento,
   }) {
     final deposito = _cleanValue(vehiculo?.corralon);
     final retiro = deposito == null
         ? 'La entrega física se realizará conforme al depósito vehicular autorizado que corresponda.'
         : 'La entrega física se realizará en $deposito, previa autorización.';
+
+    if (esCarreteras) {
+      final nombre = _cleanValue(destacamento?.nombre);
+      final direccion = _cleanValue(destacamento?.direccionCompleta);
+      final oficina = nombre == null
+          ? 'el destacamento responsable del operativo'
+          : nombre.toLowerCase().startsWith('destacamento')
+          ? 'el $nombre'
+          : 'el Destacamento de $nombre';
+      final ubicacion = direccion == null ? '' : ', ubicado en $direccion';
+
+      return 'Para iniciar el trámite de liberación del vehículo, la persona interesada deberá acudir a $oficina$ubicacion, de lunes a viernes de 9:00 a. m. a 3:00 p. m., con identificación oficial y documentación que acredite propiedad o legítima posesión. $retiro';
+    }
 
     if (esDelegaciones) {
       final nombre = _cleanValue(delegacion?.nombre);

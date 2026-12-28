@@ -66,8 +66,9 @@ class GruasCatalogService {
 
     return _fetchForAccess(
       access,
-      cacheKey:
-          '${_cachePrefix}_operativo_scope_unidad_${unidadId}_delegacion_${delegacionId ?? 0}',
+      cacheKey: unidadId == AuthService.unidadProteccionCarreterasId
+          ? '${_cachePrefix}_operativo_carreteras_$operativoId'
+          : '${_cachePrefix}_operativo_scope_unidad_${unidadId}_delegacion_${delegacionId ?? 0}',
       endpointPath: '/conduce-legalidad/operativos/$operativoId/gruas',
       refreshEmptyCache: true,
       forceRefresh: forceRefresh,

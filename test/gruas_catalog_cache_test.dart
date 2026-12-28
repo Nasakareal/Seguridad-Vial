@@ -43,6 +43,38 @@ void main() {
     },
   );
 
+  test('Carreteras operatives keep separate crane catalogs', () async {
+    var requests = 0;
+    final client = MockClient((request) async {
+      requests++;
+      final zamora = request.url.path.endsWith('/100/gruas');
+      return _catalogResponse([
+        zamora ? _grua(7, 'GRÚAS ZAMORANAS') : _grua(8, 'GRÚAS URUAPAN'),
+      ]);
+    });
+
+    await http.runWithClient(() async {
+      final zamora = await GruasCatalogService.fetchOperativoGruas(
+        operativoId: 100,
+        unidadId: 4,
+      );
+      final uruapan = await GruasCatalogService.fetchOperativoGruas(
+        operativoId: 101,
+        unidadId: 4,
+      );
+      final zamoraFromCache = await GruasCatalogService.fetchOperativoGruas(
+        operativoId: 100,
+        unidadId: 4,
+      );
+
+      expect(zamora.single['id'], 7);
+      expect(uruapan.single['id'], 8);
+      expect(zamoraFromCache.single['id'], 7);
+    }, () => client);
+
+    expect(requests, 2);
+  });
+
   test(
     'an empty operational catalog is retried instead of staying frozen',
     () async {
